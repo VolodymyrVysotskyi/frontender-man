@@ -28,7 +28,7 @@ FIELD = {
 }
 RULE = re.compile(r"\*\*Правило\.\*\*\s*(.+)")
 # Рядки метаданих («- **id:** …», «- **рівень:** …») — показуємо окремо, тож прибираємо з тіла
-META_LINE = re.compile(r"^- \*\*(id|рівень|статус|додано / перевірено|перевірено|джерела|походження|звірено|тип):\*\*.*$", re.M)
+META_LINE = re.compile(r"^- \*\*(id|рівень|статус|додано / перевірено|перевірено|джерела|походження|звірено|тип|категорія):\*\*.*$", re.M)
 SOURCES = re.compile(r"^- \*\*(?:джерела|походження):\*\*\s*(.+)$", re.M)
 
 
@@ -102,6 +102,7 @@ def main() -> None:
     args = ap.parse_args()
 
     topics = [parse_principles(p) for p in sorted((KNOW / "principles").glob("*.md"))]
+    topics += [parse_principles(p, "topic") for p in sorted((KNOW / "references").glob("*.md")) if p.name != "README.md"]
     order = {s: i for i, s in enumerate(FOUNDATION)}
     topics.sort(key=lambda t: (t["kind"] != "foundation", order.get(t["slug"], 99), t["slug"]))
     topics += [parse_principles(p, "checks") for p in sorted((KNOW / "checks").glob("*.md"))]
