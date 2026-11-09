@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontender Man</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..900;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<style>
+/* Токени — з палітр snow / harbour портфоліо volodya-portfolio.vercel.app */
+:root {
+  --ground: #F1F0F4; --surface: #E3E1E9; --line: #D3D0DC;
+  --text: #1C1C20; --text2: #4A4A52; --ink: #1C1C20; --on-ink: #F1F0F4;
+  --s1: #BDBCC8; --s2: #CFCED5; --s3: #DEDDE2; --s4: #E9E8EC;
+  --mark: #1C1C2018;
+  --pad: max(16px, 3vw);
+  --ease: cubic-bezier(.7, 0, .2, 1);
+  --sidebar: 272px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #020203; --surface: #10141A; --line: #1F2630;
+    --text: #ECE6E2; --text2: #A89D9A; --ink: #ECE6E2; --on-ink: #020203;
+    --s1: #1C2530; --s2: #151B23; --s3: #0E1218; --s4: #08090C;
+    --mark: #ECE6E222;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #020203; --surface: #10141A; --line: #1F2630;
+  --text: #ECE6E2; --text2: #A89D9A; --ink: #ECE6E2; --on-ink: #020203;
+  --s1: #1C2530; --s2: #151B23; --s3: #0E1218; --s4: #08090C;
+  --mark: #ECE6E222;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--ground); color: var(--text);
+  font: 400 16px/1.6 "Inter Tight", system-ui, sans-serif;
+  font-feature-settings: "tnum" 0;
+}
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.label { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.muted { color: var(--text2); }
+
+/* ── Header ───────────────────────────── */
+.hd {
+  position: sticky; top: 0; z-index: 20; height: 56px;
+  display: flex; align-items: center; gap: 16px; padding: 0 var(--pad);
+  background: var(--ground); border-bottom: 1px solid var(--line);
+}
+.hd .nm { text-decoration: none; white-space: nowrap; }
+.menu-btn { display: none; height: 40px; padding: 0 12px; border: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+.search { position: relative; flex: 1; max-width: 480px; margin-left: auto; }
+.search input {
+  width: 100%; height: 40px; padding: 0 44px 0 14px; border: 1px solid var(--line); border-radius: 0;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 14px;
+}
+.search input::placeholder { color: var(--text2); }
+.search input:focus { outline: 2px solid var(--text); outline-offset: -1px; }
+.search kbd {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  min-width: 22px; height: 22px; display: grid; place-items: center;
+  border: 1px solid var(--line); font: 600 12px/1 "Inter Tight", sans-serif; color: var(--text2);
+}
+.theme { width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
+.theme span {
+  width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text);
+  background: linear-gradient(90deg, var(--text) 50%, transparent 50%);
+}
+
+/* ── Layout ───────────────────────────── */
+.app { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: calc(100vh - 56px); }
+.sb {
+  position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto;
+  border-right: 1px solid var(--line); padding: 24px 0 32px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.sb h2 { margin: 0 0 8px; padding: 0 24px; color: var(--text2); }
+.sb ul { list-style: none; margin: 0; padding: 0; }
+.sb a {
+  display: flex; align-items: baseline; gap: 8px; padding: 6px 24px; min-height: 36px;
+  text-decoration: none; font-size: 14px; font-weight: 500; border-left: 3px solid transparent;
+}
+.sb a:hover { background: var(--surface); }
+.sb a[aria-current="page"] { border-left-color: var(--text); background: var(--surface); font-weight: 700; }
+.sb a .n { margin-left: auto; font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.sb a.empty { color: var(--text2); }
+.sb .legend { margin-top: auto; padding: 16px 24px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--text2); display: grid; gap: 8px; }
+.sb .legend div { display: flex; align-items: center; gap: 10px; }
+.scrim { display: none; }
+
+main { min-width: 0; }
+.page { padding: 32px var(--pad) 96px; max-width: 920px; }
+.measure { max-width: 68ch; }
+
+/* ── Typography in content ───────────── */
+.display {
+  margin: 0; font-weight: 800; letter-spacing: -.045em; line-height: .9;
+  font-size: clamp(44px, 8vw, 104px); text-transform: uppercase; overflow-wrap: anywhere;
+}
+.lead { font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.35; margin: 16px 0 0; }
+.md h1 { display: none; }
+.md h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 40px 0 12px; line-height: 1.25; }
+.md h3 { font-size: 18px; font-weight: 700; margin: 32px 0 8px; }
+.md p, .md ul, .md ol { margin: 0 0 14px; }
+.md ul, .md ol { padding-left: 22px; }
+.md li { margin: 4px 0; }
+.md li::marker { color: var(--text2); }
+.md strong { font-weight: 700; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.md code { font: 500 .9em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface); padding: 1px 5px; }
+.md pre { background: var(--surface); padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+.md pre code { background: none; padding: 0; }
+.md blockquote { margin: 0 0 14px; padding: 4px 0 4px 16px; border-left: 3px solid var(--line); color: var(--text2); }
+.tbl { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--line); }
+.md table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.md th { text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); background: var(--surface); }
+.md th, .md td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.md tr:last-child td { border-bottom: 0; }
+
+/* ── Home stripes (як секції портфоліо) ─ */
+.page.home { max-width: none; padding-top: 0; padding-left: 0; padding-right: 0; }
+.home-in { padding: 0 var(--pad); max-width: 920px; }
+.stripes { margin: 0; }
+.stripe { display: block; padding: 28px var(--pad) 32px; text-decoration: none; transition: padding .5s var(--ease); }
+.stripe:nth-child(1) { background: var(--s1); }
+.stripe:nth-child(2) { background: var(--s2); }
+.stripe:nth-child(3) { background: var(--s3); }
+.stripe:nth-child(4) { background: var(--s4); }
+.stripe .display { font-size: clamp(40px, 7vw, 88px); }
+.stripe:hover .display { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; }
+.stripe p { margin: 12px 0 0; font-size: 15px; font-weight: 600; max-width: 60ch; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); margin: 32px 0 40px; }
+.stat { padding: 16px; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat b { display: block; font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--text2); }
+
+/* ── Topic page ───────────────────────── */
+.crumb { font-size: 13px; color: var(--text2); margin-bottom: 16px; }
+.crumb a { color: var(--text2); }
+.intro { margin-top: 24px; }
+.toolbar {
+  position: sticky; top: 56px; z-index: 5; background: var(--ground);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 12px 0; margin-top: 24px; border-bottom: 1px solid var(--line);
+}
+.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg button { height: 32px; padding: 0 12px; font-size: 13px; font-weight: 600; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.toolbar .count { font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.linkbtn { font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-left: auto; min-height: 32px; }
+
+.group-h { margin: 40px 0 0; padding-bottom: 8px; color: var(--text2); }
+.entries { list-style: none; margin: 0; padding: 0; }
+.entry { border-bottom: 1px solid var(--line); scroll-margin-top: 136px; }
+.entry > button {
+  width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px;
+  padding: 16px 0; align-items: start;
+}
+.entry > button:hover .e-title { text-decoration: underline; text-underline-offset: 4px; }
+.e-title { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
+.e-sum { grid-column: 1; font-size: 15px; color: var(--text2); line-height: 1.5; }
+.e-meta { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 8px; }
+.e-id { font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chev { width: 10px; height: 10px; border-right: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); transform: rotate(45deg) translate(-2px, -2px); transition: transform .3s var(--ease); margin-left: 4px; }
+.entry > button[aria-expanded="true"] .chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.e-body { padding: 0 0 24px; }
+.e-body[hidden] { display: none; }
+.e-facts { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--text2); margin-bottom: 16px; padding: 10px 12px; background: var(--surface); }
+.e-facts b { color: var(--text); font-weight: 700; }
+.e-body .md > ul { list-style: none; padding: 0; }
+.e-body .md > ul > li { margin: 0 0 10px; }
+.check { border-left: 3px solid var(--text); padding: 10px 14px; background: var(--surface); margin: 8px 0 0; }
+.check-l { display: block; margin-bottom: 4px; }
+.e-actions { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; }
+
+/* Рівень доказовості: літера + форма, не лише колір (WCAG 1.4.1) */
+.lvl { width: 24px; height: 24px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; }
+.lvl-A { background: var(--ink); color: var(--on-ink); }
+.lvl-B { border: 1.5px solid var(--text); }
+.lvl-C { border: 1.5px dashed var(--text2); color: var(--text2); }
+.st { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border: 1px solid var(--line); color: var(--text2); white-space: nowrap; }
+.st-deprecated { text-decoration: line-through; }
+
+mark { background: var(--mark); color: inherit; box-shadow: 0 0 0 2px var(--mark); }
+.empty-state { padding: 48px 0; max-width: 52ch; }
+.empty-state h2 { font-size: 22px; margin: 0 0 8px; letter-spacing: -.02em; }
+.results-h { font-size: 13px; color: var(--text2); margin: 32px 0 0; }
+.inbox-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); }
+.inbox-list a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+.inbox-list a:hover { text-decoration: underline; }
+.foot { margin-top: 64px; font-size: 13px; color: var(--text2); }
+
+/* ── Mobile ───────────────────────────── */
+@media (max-width: 860px) {
+  .menu-btn { display: inline-flex; align-items: center; }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sb {
+    position: fixed; top: 56px; left: 0; bottom: 0; width: min(320px, 86vw); height: auto; z-index: 30;
+    background: var(--ground); transform: translateX(-100%); transition: transform .35s var(--ease);
+  }
+  body.nav-open .sb { transform: none; }
+  body.nav-open .scrim { display: block; position: fixed; inset: 56px 0 0; background: #0006; z-index: 25; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .search kbd { display: none; }
+  .search input { padding-right: 14px; }
+}
+@media (max-width: 520px) {
+  .hd .nm { display: none; }
+  .linkbtn { margin-left: 0; }
+}
+/* ── Reviews list ──────────────────── */
+.sev { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px; white-space: nowrap; }
+.sev-critical { background: #C8232A; color: #fff; }
+.sev-major { border: 1.5px solid var(--text); }
+.sev-minor { border: 1px dashed var(--text2); color: var(--text2); }
+.sev-polish { color: var(--text2); padding-left: 0; padding-right: 0; }
+.rev-list { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.rev-list a { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+.rev-list a:hover .rt { text-decoration: underline; }
+.rev-list b { font-size: 32px; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="sr" href="#main">До змісту</a>
+<header class="hd">
+  <button class="menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false">Зміст</button>
+  <a class="nm label" href="#/">Frontender Man</a>
+  <div class="search" role="search">
+    <label class="sr" for="q">Пошук по базі</label>
+    <input id="q" type="search" placeholder="Пошук: закон, принцип, id…" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+  <button class="theme" id="themeBtn" aria-label="Перемкнути тему"><span></span></button>
+</header>
+<div class="app">
+  <nav class="sb" id="sidebar" aria-label="Розділи бази"></nav>
+  <div class="scrim" id="scrim"></div>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+const LEVEL = { A: "Дослідження / дані", B: "Консенсус індустрії", C: "Думка / тренд" };
+const STATUS = { active: "активна", watch: "спостерігаємо", deprecated: "застаріла" };
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const plural = (n, one, few, many) => {
+  const m10 = n % 10, m100 = n % 100;
+  return n + " " + (m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many);
+};
+
+/* ── Markdown ───────────────────────── */
+function md(src) {
+  if (!src) return "";
+  let html = window.marked ? marked.parse(src, { mangle: false, headerIds: false }) : `<pre>${esc(src)}</pre>`;
+  const t = document.createElement("div");
+  t.innerHTML = html;
+  t.querySelectorAll("a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+  t.querySelectorAll("table").forEach(tb => { const w = document.createElement("div"); w.className = "tbl"; tb.replaceWith(w); w.append(tb); });
+  return t.innerHTML;
+}
+function mdInline(src) {
+  return window.marked ? marked.parseInline(src || "").replace(/<a /g, '<a target="_blank" rel="noopener" ') : esc(src);
+}
+
+/* ── Індекс ─────────────────────────── */
+const ENTRIES = DATA.topics.flatMap(t => t.entries.map(e => ({ ...e, topic: t })));
+const topicBySlug = Object.fromEntries(DATA.topics.map(t => [t.slug, t]));
+const PRACTICES = ENTRIES.filter(e => e.topic.kind !== "checks");
+const levelCount = l => PRACTICES.filter(e => e.level === l).length;
+const REVIEWS = DATA.reviews || [];
+const entryLink = id => { const e = ENTRIES.find(x => x.id === id); return e ? `<a href="#/t/${e.topic.slug}/${id}">${esc(id)}</a>` : esc(id); };
+const SEV = { critical: "критично", major: "суттєво", minor: "дрібно", polish: "шліфування" };
+
+/* ── Сайдбар ───────────────────────── */
+function renderSidebar(current) {
+  const link = (href, label, n, key) => {
+    const empty = n === 0;
+    return `<li><a href="${href}" class="${empty ? "empty" : ""}" ${current === key ? 'aria-current="page"' : ""}>
+      <span>${esc(label)}</span>${n != null ? `<span class="n">${empty ? "—" : n}</span>` : ""}</a></li>`;
+  };
+  const tl = kind => DATA.topics.filter(t => t.kind === kind)
+    .map(t => link(`#/t/${t.slug}`, t.title, t.entries.length || (t.intro_md.length > 200 ? null : 0), "t/" + t.slug)).join("");
+  $("#sidebar").innerHTML = `
+    <div><h2 class="label">Огляд</h2><ul>${link("#/", "Головна", null, "")}</ul></div>
+    <div><h2 class="label">Фундамент</h2><ul>${tl("foundation")}</ul></div>
+    <div><h2 class="label">Теми</h2><ul>${tl("topic")}</ul></div>
+    <div><h2 class="label">${DATA.public ? "Перевірки" : "Ревʼю"}</h2><ul>${DATA.public ? "" : link("#/reviews", "Усі ревʼю", REVIEWS.length, "reviews")}${tl("checks")}</ul></div>
+    <div><h2 class="label">Щоденник</h2><ul>${link("#/inbox", "Inbox", DATA.inbox.length, "inbox")}</ul></div>
+    <div><h2 class="label">Проєкт</h2><ul>${DATA.docs.map(d => link(`#/d/${d.slug}`, d.title, null, "d/" + d.slug)).join("")}</ul></div>
+    <div class="legend" aria-label="Рівні доказовості">
+      ${["A", "B", "C"].map(l => `<div><span class="lvl lvl-${l}" aria-hidden="true">${l}</span>${LEVEL[l]}</div>`).join("")}
+    </div>`;
+}
+
+/* ── Сторінки ───────────────────────── */
+function pageHome() {
+  const found = DATA.topics.filter(t => t.kind === "foundation");
+  const filled = DATA.topics.filter(t => t.kind === "topic" && t.entries.length);
+  const empty = DATA.topics.filter(t => t.kind === "topic" && !t.entries.length);
+  const last = DATA.inbox[0];
+  const links = ts => ts.map(t => `<a href="#/t/${t.slug}">${esc(t.title)}</a>`).join(" · ");
+  return `
+    <h1 class="sr">Frontender Man — база знань з фронтенду</h1>
+    <div class="stripes">
+      <a class="stripe" href="#/t/${found[0]?.slug}"><div class="display">Фундамент</div>
+        <p>${found.map(t => `${esc(t.title)} (${t.entries.length || "огляд"})`).join(" · ")}</p></a>
+      <a class="stripe" href="#/t/${(filled[0] || empty[0])?.slug}"><div class="display">Теми</div>
+        <p>${filled.length ? `${filled.length} заповнено, ` : ""}${empty.length} чекають на курацію</p></a>
+      <a class="stripe" href="#/inbox"><div class="display">Inbox</div>
+        <p>${last ? `Останній дайджест: ${last.date}` : "Перший дайджест з'явиться після запуску рутини"}</p></a>
+      <a class="stripe" href="#/d/sources"><div class="display">Джерела</div>
+        <p>Кому довіряємо і чому</p></a>
+    </div>
+    <div class="home-in"><div class="stats" role="list">
+      <div class="stat" role="listitem"><b>${PRACTICES.length}</b><span>практик у базі</span></div>
+      ${["A", "B", "C"].map(l => `<div class="stat" role="listitem"><b>${levelCount(l)}</b><span>рівень ${l} — ${LEVEL[l].toLowerCase()}</span></div>`).join("")}
+    </div>
+    <p class="foot">Зібрано ${esc(DATA.built)} · оновлюється командою <code>python3 viewer/build.py</code></p></div>`;
+}
+
+const state = { level: "all", status: "all", open: new Set() };
+
+function entryHTML(e, q) {
+  const hl = s => q ? highlight(esc(s), q) : esc(s);
+  const open = state.open.has(e.id);
+  return `<li class="entry" id="${esc(e.id)}">
+    <button aria-expanded="${open}" aria-controls="b-${esc(e.id)}" data-id="${esc(e.id)}">
+      <span class="e-title">${hl(e.title)}</span>
+      <span class="e-meta">
+        ${e.myth ? `<span class="st" style="color:var(--text);border-color:var(--text)">міф</span>` : ""}
+        ${e.unverified ? `<span class="st" title="Записано з памʼяті; джерела й цифри звірить рутина">не звірено</span>` : ""}
+        ${e.severity ? `<span class="sev sev-${e.severity}">${SEV[e.severity]}</span>` : ""}
+        ${e.status !== "active" ? `<span class="st st-${e.status}">${STATUS[e.status]}</span>` : ""}
+        ${e.level ? `<span class="lvl lvl-${e.level}" title="Рівень ${e.level}: ${LEVEL[e.level]}"><span class="sr">Рівень </span>${e.level}</span>` : ""}
+        <span class="chev" aria-hidden="true"></span>
+      </span>
+      ${e.summary ? `<span class="e-sum">${hl(e.summary)}</span>` : ""}
+    </button>
+    <div class="e-body" id="b-${esc(e.id)}" ${open ? "" : "hidden"}>${open ? entryBody(e) : ""}</div>
+  </li>`;
+}
+
+function entryBody(e) {
+  const facts = [
+    `<span>id <b>${esc(e.id)}</b></span>`,
+    e.level ? `<span>рівень <b>${e.level}</b> · ${LEVEL[e.level].toLowerCase()}</span>` : "",
+    `<span>статус <b>${STATUS[e.status]}</b></span>`,
+    e.checked ? `<span>перевірено <b>${esc(e.checked)}</b></span>` : "",
+  ].join("");
+  // Блок «Перевірка» — головний інструмент агента, виносимо візуально
+  const body = md(e.body_md).replace(
+    /<(p|li)><strong>(Перевірка|Як перевірити)\.<\/strong>\s*([\s\S]*?)<\/\1>/g,
+    (_, tag, label, rest) => `<${tag}><div class="check"><span class="label check-l">${label}</span>${rest}</div></${tag}>`
+  );
+  return `<div class="e-facts">${facts}</div>
+    <div class="md">${body}</div>
+    ${e.sources_md ? `<p class="muted" style="font-size:14px;margin:12px 0 0"><b style="color:var(--text)">Джерела:</b> ${mdInline(e.sources_md)}</p>` : ""}
+    <div class="e-actions"><button class="linkbtn" style="margin:0" data-copy="${esc(e.topic?.slug || "")}/${esc(e.id)}">Скопіювати посилання</button></div>`;
+}
+
+function pageTopic(slug, focusId) {
+  const t = topicBySlug[slug];
+  if (!t) return pageMissing();
+  if (focusId) state.open.add(focusId);
+  const levels = [...new Set(t.entries.map(e => e.level).filter(Boolean))].sort();
+  const statuses = [...new Set(t.entries.map(e => e.status))];
+  const list = t.entries.filter(e =>
+    (state.level === "all" || e.level === state.level) && (state.status === "all" || e.status === state.status));
+
+  let groups = "", g = undefined;
+  if (list.length) {
+    groups = list.map(e => {
+      const head = e.group !== g && e.group ? `</ul><h2 class="label group-h">${esc(e.group)}</h2><ul class="entries">` : "";
+      g = e.group;
+      return head + entryHTML({ ...e, topic: t });
+    }).join("");
+  }
+  const seg = (name, values, labels) => values.length > 1 ? `<div class="seg" role="group" aria-label="${name === "level" ? "Рівень" : "Статус"}">
+      ${["all", ...values].map(v => `<button data-f="${name}" data-v="${v}" aria-pressed="${state[name] === v}">${v === "all" ? "Усі" : labels(v)}</button>`).join("")}</div>` : "";
+
+  return `
+    <div class="crumb"><a href="#/">Головна</a> / ${{ foundation: "Фундамент", topic: "Теми", checks: "Перевірки" }[t.kind]}</div>
+    <h1 class="display">${esc(t.title)}</h1>
+    ${t.intro_md ? `<div class="md measure intro">${md(t.intro_md)}</div>` : ""}
+    ${t.entries.length ? `
+      <div class="toolbar">
+        ${seg("level", levels, v => v)}
+        ${seg("status", statuses, v => STATUS[v])}
+        <span class="count" aria-live="polite">${plural(list.length, "практика", "практики", "практик")}</span>
+        <button class="linkbtn" data-toggle-all>${list.every(e => state.open.has(e.id)) ? "Згорнути все" : "Розгорнути все"}</button>
+      </div>
+      ${list.length ? `<ul class="entries">${groups}</ul>` : `<div class="empty-state"><h2>Нічого не знайдено</h2><p class="muted">Жодна практика не відповідає фільтрам. <button class="linkbtn" style="margin:0" data-reset>Скинути фільтри</button></p></div>`}`
+    : !t.intro_md || t.intro_md.length < 200 ? `
+      <div class="empty-state"><h2>Тема ще порожня</h2>
+        <p class="muted">Практики з'являться тут після щотижневої курації: рутина збирає знахідки в Inbox, а в неділю переносить підтверджені (рівні A і B) у цю тему.</p>
+        <p><a href="#/inbox">Подивитись Inbox →</a></p></div>` : ""}`;
+}
+
+function pageInbox(date) {
+  if (date) {
+    const d = DATA.inbox.find(x => x.date === date);
+    if (!d) return pageMissing();
+    return `<div class="crumb"><a href="#/">Головна</a> / <a href="#/inbox">Inbox</a></div>
+      <h1 class="display" style="font-size:clamp(40px,7vw,88px)">${esc(d.date)}</h1>
+      <div class="md measure intro">${md(d.md)}</div>`;
+  }
+  return `<div class="crumb"><a href="#/">Головна</a></div>
+    <h1 class="display">Inbox</h1>
+    <p class="lead measure">Сирі щоденні дайджести. Їх не редагуємо — найкраще звідси переходить у теми під час курації.</p>
+    ${DATA.inbox.length ? `<ul class="inbox-list">${DATA.inbox.map(d => {
+      const first = (d.md.match(/## Головне за день\s*\n+([^\n]+)/) || [])[1] || "";
+      return `<li><a href="#/inbox/${d.date}"><span>${esc(d.date)}</span><span class="muted" style="font-weight:400;text-align:right">${esc(first.slice(0, 90))}</span></a></li>`;
+    }).join("")}</ul>`
+    : `<div class="empty-state"><h2>Ще жодного дайджесту</h2><p class="muted">Рутина «Frontender Man — щоденний дайджест» запускається щодня близько 9:00. Після запуску перезбери вʼювер: <code>python3 viewer/build.py</code>.</p></div>`}`;
+}
+
+function pageDoc(slug) {
+  const d = DATA.docs.find(x => x.slug === slug);
+  if (!d) return pageMissing();
+  return `<div class="crumb"><a href="#/">Головна</a> / Проєкт</div>
+    <h1 class="display" style="font-size:clamp(40px,7vw,88px)">${esc(d.title)}</h1>
+    <div class="md measure intro">${md(d.md)}</div>`;
+}
+
+function highlight(html, q) {
+  const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return words.length ? html.replace(new RegExp(`(${words.join("|")})`, "gi"), "<mark>$1</mark>") : html;
+}
+
+function pageSearch(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = e => {
+    const hay = (e.id + " " + e.title + " " + e.summary + " " + e.body_md + " " + e.sources_md).toLowerCase();
+    return words.every(w => hay.includes(w));
+  };
+  const score = e => words.reduce((s, w) => s + (e.title.toLowerCase().includes(w) ? 3 : 0) + (e.id.includes(w) ? 3 : 0) + (e.summary.toLowerCase().includes(w) ? 1 : 0), 0);
+  const res = ENTRIES.filter(hit).sort((a, b) => score(b) - score(a));
+  const byTopic = {};
+  res.forEach(e => (byTopic[e.topic.slug] ||= []).push(e));
+  return `<h1 class="sr">Результати пошуку</h1>
+    <p class="results-h" aria-live="polite">${plural(res.length, "результат", "результати", "результатів")} для «${esc(q)}»</p>
+    ${res.length ? Object.entries(byTopic).map(([slug, es]) => `
+      <h2 class="label group-h"><a href="#/t/${slug}" style="text-decoration:none">${esc(topicBySlug[slug].title)}</a></h2>
+      <ul class="entries">${es.map(e => entryHTML(e, q)).join("")}</ul>`).join("")
+    : `<div class="empty-state"><h2>Нічого не знайдено</h2><p class="muted">Спробуй інше слово або id (наприклад, <code>ux-law-021</code>). Пошук іде по назвах, правилах, тексті й джерелах.</p></div>`}`;
+}
+
+function pageReviews() {
+  return `<div class="crumb"><a href="#/">Головна</a></div>
+    <h1 class="display">Ревʼю</h1>
+    <p class="lead measure">Звіти скіла design-review: бали за формулою, знахідки з перевірок, виправлення кодом.</p>
+    ${REVIEWS.length ? `<ul class="rev-list">${REVIEWS.map(r => `<li><a href="${r.base}report.html">
+      <b>${r.scores?.overall ?? "—"}</b><span><span class="rt" style="font-weight:700">${esc(r.title)}</span><br><span class="muted" style="font-size:13px">${esc(r.date)} · ${plural((r.flow || []).length, "екран", "екрани", "екранів")} · ${plural((r.findings || []).length, "знахідка", "знахідки", "знахідок")}</span></span>
+      <span class="muted" style="font-size:13px">${r.rating ? "оцінка " + r.rating.score + "/5" : "без оцінки"}</span></a></li>`).join("")}</ul>`
+    : `<div class="empty-state"><h2>Ще жодного ревʼю</h2><p class="muted">Попроси Claude в цьому репозиторії «зроби ревʼю <URL>» — скіл design-review збере звіт сюди.</p></div>`}`;
+}
+
+function pageMissing() {
+  return `<div class="empty-state"><h2>Сторінку не знайдено</h2><p><a href="#/">На головну →</a></p></div>`;
+}
+
+/* ── Роутер ─────────────────────────── */
+let lastRoute = null;
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  const [kind, a, b] = h.split("/");
+  if (kind !== "search" && $("#q").value) $("#q").value = "";
+  const q = $("#q").value.trim();
+  let html, key = h;
+  if (q && kind === "search") html = pageSearch(q);
+  else if (!kind) { html = pageHome(); key = ""; }
+  else if (kind === "t") { if (lastRoute?.split("/")[1] !== a) { state.level = "all"; state.status = "all"; } html = pageTopic(a, b); key = "t/" + a; }
+  else if (kind === "inbox") { html = pageInbox(a); key = "inbox"; }
+  else if (kind === "d") { html = pageDoc(a); key = "d/" + a; }
+  else if (kind === "reviews") { html = pageReviews(); key = "reviews"; }
+  else if (kind === "search") { location.hash = "#/"; return; }
+  else html = pageMissing();
+  const sameTopic = lastRoute && lastRoute.split("/").slice(0, 2).join("/") === h.split("/").slice(0, 2).join("/");
+  $("#main").innerHTML = `<div class="page${key === "" && kind !== "search" ? " home" : ""}">${html}</div>`;
+  renderSidebar(key);
+  document.title = (key ? ($("#main h1")?.textContent || "").trim() + " · " : "") + "Frontender Man";
+  document.body.classList.remove("nav-open"); $("#menuBtn").setAttribute("aria-expanded", "false");
+  if (b && kind === "t") document.getElementById(b)?.scrollIntoView({ block: "start" });
+  else if (!sameTopic && kind !== "search") window.scrollTo(0, 0);
+  lastRoute = h;
+}
+
+/* ── Події ──────────────────────────── */
+$("#main").addEventListener("click", e => {
+  const eb = e.target.closest(".entry > button");
+  if (eb) {
+    const id = eb.dataset.id, open = eb.getAttribute("aria-expanded") !== "true";
+    open ? state.open.add(id) : state.open.delete(id);
+    eb.setAttribute("aria-expanded", open);
+    const body = document.getElementById("b-" + id);
+    if (open && !body.innerHTML) body.innerHTML = entryBody(ENTRIES.find(x => x.id === id));
+    body.hidden = !open;
+    return;
+  }
+  const f = e.target.closest("[data-f]");
+  if (f) { state[f.dataset.f] = f.dataset.v; route(); return; }
+  if (e.target.closest("[data-reset]")) { state.level = state.status = "all"; route(); return; }
+  if (e.target.closest("[data-toggle-all]")) {
+    const ids = [...document.querySelectorAll(".entry > button")].map(b => b.dataset.id);
+    const allOpen = ids.every(id => state.open.has(id));
+    ids.forEach(id => allOpen ? state.open.delete(id) : state.open.add(id));
+    route(); return;
+  }
+  const c = e.target.closest("[data-copy]");
+  if (c) {
+    const url = location.href.split("#")[0] + "#/t/" + c.dataset.copy;
+    navigator.clipboard?.writeText(url).then(() => { c.textContent = "Скопійовано ✓"; setTimeout(() => c.textContent = "Скопіювати посилання", 1600); });
+  }
+});
+
+let prevHash = "#/";
+$("#q").addEventListener("input", e => {
+  const q = e.target.value.trim();
+  if (q) { if (!location.hash.startsWith("#/search")) prevHash = location.hash || "#/"; history.replaceState(null, "", "#/search"); route(); }
+  else { location.hash = prevHash; }
+});
+document.addEventListener("keydown", e => {
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (e.key === "/" && !typing) { e.preventDefault(); $("#q").focus(); $("#q").select(); }
+  if (e.key === "Escape") {
+    if (document.body.classList.contains("nav-open")) { toggleNav(false); $("#menuBtn").focus(); }
+    else if (document.activeElement === $("#q")) { $("#q").value = ""; $("#q").blur(); location.hash = prevHash; }
+  }
+});
+
+function toggleNav(force) {
+  const open = force ?? !document.body.classList.contains("nav-open");
+  document.body.classList.toggle("nav-open", open);
+  $("#menuBtn").setAttribute("aria-expanded", open);
+  if (open) $("#sidebar a[aria-current]")?.focus();
+}
+$("#menuBtn").addEventListener("click", () => toggleNav());
+$("#scrim").addEventListener("click", () => toggleNav(false));
+
+/* Тема: системна за замовчуванням, вибір запам'ятовується */
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const saved = store.get("dm-theme");
+if (saved) document.documentElement.dataset.theme = saved;
+$("#themeBtn").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  store.set("dm-theme", document.documentElement.dataset.theme);
+});
+
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

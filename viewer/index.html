@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontender Man</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..900;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<style>
+/* Токени — з палітр snow / harbour портфоліо volodya-portfolio.vercel.app */
+:root {
+  --ground: #F1F0F4; --surface: #E3E1E9; --line: #D3D0DC;
+  --text: #1C1C20; --text2: #4A4A52; --ink: #1C1C20; --on-ink: #F1F0F4;
+  --s1: #BDBCC8; --s2: #CFCED5; --s3: #DEDDE2; --s4: #E9E8EC;
+  --mark: #1C1C2018;
+  --pad: max(16px, 3vw);
+  --ease: cubic-bezier(.7, 0, .2, 1);
+  --sidebar: 272px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #020203; --surface: #10141A; --line: #1F2630;
+    --text: #ECE6E2; --text2: #A89D9A; --ink: #ECE6E2; --on-ink: #020203;
+    --s1: #1C2530; --s2: #151B23; --s3: #0E1218; --s4: #08090C;
+    --mark: #ECE6E222;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #020203; --surface: #10141A; --line: #1F2630;
+  --text: #ECE6E2; --text2: #A89D9A; --ink: #ECE6E2; --on-ink: #020203;
+  --s1: #1C2530; --s2: #151B23; --s3: #0E1218; --s4: #08090C;
+  --mark: #ECE6E222;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--ground); color: var(--text);
+  font: 400 16px/1.6 "Inter Tight", system-ui, sans-serif;
+  font-feature-settings: "tnum" 0;
+}
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.label { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.muted { color: var(--text2); }
+
+/* ── Header ───────────────────────────── */
+.hd {
+  position: sticky; top: 0; z-index: 20; height: 56px;
+  display: flex; align-items: center; gap: 16px; padding: 0 var(--pad);
+  background: var(--ground); border-bottom: 1px solid var(--line);
+}
+.hd .nm { text-decoration: none; white-space: nowrap; }
+.menu-btn { display: none; height: 40px; padding: 0 12px; border: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+.search { position: relative; flex: 1; max-width: 480px; margin-left: auto; }
+.search input {
+  width: 100%; height: 40px; padding: 0 44px 0 14px; border: 1px solid var(--line); border-radius: 0;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 14px;
+}
+.search input::placeholder { color: var(--text2); }
+.search input:focus { outline: 2px solid var(--text); outline-offset: -1px; }
+.search kbd {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  min-width: 22px; height: 22px; display: grid; place-items: center;
+  border: 1px solid var(--line); font: 600 12px/1 "Inter Tight", sans-serif; color: var(--text2);
+}
+.theme { width: 40px; height: 40px; display: grid; place-items: center; flex: none; }
+.theme span {
+  width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text);
+  background: linear-gradient(90deg, var(--text) 50%, transparent 50%);
+}
+
+/* ── Layout ───────────────────────────── */
+.app { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: calc(100vh - 56px); }
+.sb {
+  position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto;
+  border-right: 1px solid var(--line); padding: 24px 0 32px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.sb h2 { margin: 0 0 8px; padding: 0 24px; color: var(--text2); }
+.sb ul { list-style: none; margin: 0; padding: 0; }
+.sb a {
+  display: flex; align-items: baseline; gap: 8px; padding: 6px 24px; min-height: 36px;
+  text-decoration: none; font-size: 14px; font-weight: 500; border-left: 3px solid transparent;
+}
+.sb a:hover { background: var(--surface); }
+.sb a[aria-current="page"] { border-left-color: var(--text); background: var(--surface); font-weight: 700; }
+.sb a .n { margin-left: auto; font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.sb a.empty { color: var(--text2); }
+.sb .legend { margin-top: auto; padding: 16px 24px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--text2); display: grid; gap: 8px; }
+.sb .legend div { display: flex; align-items: center; gap: 10px; }
+.scrim { display: none; }
+
+main { min-width: 0; }
+.page { padding: 32px var(--pad) 96px; max-width: 920px; }
+.measure { max-width: 68ch; }
+
+/* ── Typography in content ───────────── */
+.display {
+  margin: 0; font-weight: 800; letter-spacing: -.045em; line-height: .9;
+  font-size: clamp(44px, 8vw, 104px); text-transform: uppercase; overflow-wrap: anywhere;
+}
+.lead { font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.35; margin: 16px 0 0; }
+.md h1 { display: none; }
+.md h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 40px 0 12px; line-height: 1.25; }
+.md h3 { font-size: 18px; font-weight: 700; margin: 32px 0 8px; }
+.md p, .md ul, .md ol { margin: 0 0 14px; }
+.md ul, .md ol { padding-left: 22px; }
+.md li { margin: 4px 0; }
+.md li::marker { color: var(--text2); }
+.md strong { font-weight: 700; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.md code { font: 500 .9em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface); padding: 1px 5px; }
+.md pre { background: var(--surface); padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+.md pre code { background: none; padding: 0; }
+.md blockquote { margin: 0 0 14px; padding: 4px 0 4px 16px; border-left: 3px solid var(--line); color: var(--text2); }
+.tbl { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--line); }
+.md table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.md th { text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); background: var(--surface); }
+.md th, .md td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.md tr:last-child td { border-bottom: 0; }
+
+/* ── Home stripes (як секції портфоліо) ─ */
+.page.home { max-width: none; padding-top: 0; padding-left: 0; padding-right: 0; }
+.home-in { padding: 0 var(--pad); max-width: 920px; }
+.stripes { margin: 0; }
+.stripe { display: block; padding: 28px var(--pad) 32px; text-decoration: none; transition: padding .5s var(--ease); }
+.stripe:nth-child(1) { background: var(--s1); }
+.stripe:nth-child(2) { background: var(--s2); }
+.stripe:nth-child(3) { background: var(--s3); }
+.stripe:nth-child(4) { background: var(--s4); }
+.stripe .display { font-size: clamp(40px, 7vw, 88px); }
+.stripe:hover .display { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; }
+.stripe p { margin: 12px 0 0; font-size: 15px; font-weight: 600; max-width: 60ch; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); margin: 32px 0 40px; }
+.stat { padding: 16px; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat b { display: block; font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--text2); }
+
+/* ── Topic page ───────────────────────── */
+.crumb { font-size: 13px; color: var(--text2); margin-bottom: 16px; }
+.crumb a { color: var(--text2); }
+.intro { margin-top: 24px; }
+.toolbar {
+  position: sticky; top: 56px; z-index: 5; background: var(--ground);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 12px 0; margin-top: 24px; border-bottom: 1px solid var(--line);
+}
+.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg button { height: 32px; padding: 0 12px; font-size: 13px; font-weight: 600; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.toolbar .count { font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.linkbtn { font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-left: auto; min-height: 32px; }
+
+.group-h { margin: 40px 0 0; padding-bottom: 8px; color: var(--text2); }
+.entries { list-style: none; margin: 0; padding: 0; }
+.entry { border-bottom: 1px solid var(--line); scroll-margin-top: 136px; }
+.entry > button {
+  width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px;
+  padding: 16px 0; align-items: start;
+}
+.entry > button:hover .e-title { text-decoration: underline; text-underline-offset: 4px; }
+.e-title { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
+.e-sum { grid-column: 1; font-size: 15px; color: var(--text2); line-height: 1.5; }
+.e-meta { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 8px; }
+.e-id { font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chev { width: 10px; height: 10px; border-right: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); transform: rotate(45deg) translate(-2px, -2px); transition: transform .3s var(--ease); margin-left: 4px; }
+.entry > button[aria-expanded="true"] .chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.e-body { padding: 0 0 24px; }
+.e-body[hidden] { display: none; }
+.e-facts { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--text2); margin-bottom: 16px; padding: 10px 12px; background: var(--surface); }
+.e-facts b { color: var(--text); font-weight: 700; }
+.e-body .md > ul { list-style: none; padding: 0; }
+.e-body .md > ul > li { margin: 0 0 10px; }
+.check { border-left: 3px solid var(--text); padding: 10px 14px; background: var(--surface); margin: 8px 0 0; }
+.check-l { display: block; margin-bottom: 4px; }
+.e-actions { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; }
+
+/* Рівень доказовості: літера + форма, не лише колір (WCAG 1.4.1) */
+.lvl { width: 24px; height: 24px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; }
+.lvl-A { background: var(--ink); color: var(--on-ink); }
+.lvl-B { border: 1.5px solid var(--text); }
+.lvl-C { border: 1.5px dashed var(--text2); color: var(--text2); }
+.st { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border: 1px solid var(--line); color: var(--text2); white-space: nowrap; }
+.st-deprecated { text-decoration: line-through; }
+
+mark { background: var(--mark); color: inherit; box-shadow: 0 0 0 2px var(--mark); }
+.empty-state { padding: 48px 0; max-width: 52ch; }
+.empty-state h2 { font-size: 22px; margin: 0 0 8px; letter-spacing: -.02em; }
+.results-h { font-size: 13px; color: var(--text2); margin: 32px 0 0; }
+.inbox-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); }
+.inbox-list a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+.inbox-list a:hover { text-decoration: underline; }
+.foot { margin-top: 64px; font-size: 13px; color: var(--text2); }
+
+/* ── Mobile ───────────────────────────── */
+@media (max-width: 860px) {
+  .menu-btn { display: inline-flex; align-items: center; }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sb {
+    position: fixed; top: 56px; left: 0; bottom: 0; width: min(320px, 86vw); height: auto; z-index: 30;
+    background: var(--ground); transform: translateX(-100%); transition: transform .35s var(--ease);
+  }
+  body.nav-open .sb { transform: none; }
+  body.nav-open .scrim { display: block; position: fixed; inset: 56px 0 0; background: #0006; z-index: 25; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .search kbd { display: none; }
+  .search input { padding-right: 14px; }
+}
+@media (max-width: 520px) {
+  .hd .nm { display: none; }
+  .linkbtn { margin-left: 0; }
+}
+/* ── Reviews list ──────────────────── */
+.sev { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px; white-space: nowrap; }
+.sev-critical { background: #C8232A; color: #fff; }
+.sev-major { border: 1.5px solid var(--text); }
+.sev-minor { border: 1px dashed var(--text2); color: var(--text2); }
+.sev-polish { color: var(--text2); padding-left: 0; padding-right: 0; }
+.rev-list { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.rev-list a { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+.rev-list a:hover .rt { text-decoration: underline; }
+.rev-list b { font-size: 32px; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="sr" href="#main">До змісту</a>
+<header class="hd">
+  <button class="menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false">Зміст</button>
+  <a class="nm label" href="#/">Frontender Man</a>
+  <div class="search" role="search">
+    <label class="sr" for="q">Пошук по базі</label>
+    <input id="q" type="search" placeholder="Пошук: закон, принцип, id…" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+  <button class="theme" id="themeBtn" aria-label="Перемкнути тему"><span></span></button>
+</header>
+<div class="app">
+  <nav class="sb" id="sidebar" aria-label="Розділи бази"></nav>
+  <div class="scrim" id="scrim"></div>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<script>
+const DATA = {"built": "2026-11-10 00:28", "topics": [{"slug": "browser-model", "title": "browser-model", "kind": "foundation", "intro_md": "_Фундамент. Як браузер перетворює HTML, CSS і JS на піксели. Формат — templates/principle.md. Лише рівні A і B._", "entries": [{"id": "br-001", "title": "Конвеєр рендерингу: style → layout → paint → composite", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Анімуй лише властивості, які не запускають layout (переважно transform і opacity); зміну ширини, висоти або позицій у кадрах анімації не роби.", "sources_md": "[MDN — How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/How_browsers_work)", "body_md": "**Правило.** Анімуй лише властивості, які не запускають layout (переважно `transform` і `opacity`); зміну ширини, висоти або позицій у кадрах анімації не роби.\n\n**Чому.** Браузер після кожної зміни DOM або стилів перераховує геометрію (layout), потім малює (paint) і складає шари (composite). `transform` і `opacity` часто обходять layout і paint, тож кадр коштує дешевше.\n\n**Коли не застосовувати.** Разова зміна стану, яка не анімується, — не оптимізація з пріоритетом. Не переписуй анімації на `transform`, якщо вони однаково рідко відбуваються.\n\n**Платформи.** Web: однакова модель у всіх сучасних браузерах. Мобільні браузери на слабких пристроях відчувають проблему сильніше, тому перевіряй анімації на реальному телефоні.\n\n**Як перевірити.** У DevTools на вкладці Performance анімація не має довгих блоків «Layout» на кожному кадрі; кадри з 60 fps лишаються в межах бюджету ~16 мс."}, {"id": "br-002", "title": "Довгі задачі блокують головний потік", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Задачі, що тривають довше за 50 мс, розбивай на частини або переноси у Web Worker; між частинами віддавай керування браузеру, щоб він оброблив ввід.", "sources_md": "[MDN — Long Tasks API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming), [HTML Standard — event loops](https://html.spec.whatwg.org/multipage/webappapis.html#event-loops)", "body_md": "**Правило.** Задачі, що тривають довше за 50 мс, розбивай на частини або переноси у Web Worker; між частинами віддавай керування браузеру, щоб він оброблив ввід.\n\n**Чому.** Один потік виконує JavaScript, обробку подій і малювання. Довга задача відкладає реакцію на тап, і користувач відчуває «зависання». Поріг 50 мс — стандартна межа «довгої задачі» в Long Tasks API.\n\n**Коли не застосовувати.** Короткі задачі в межах кількох мілісекунд не потребують дроблення. Важкі обчислення без UI можна віддати в воркер без розбиття.\n\n**Платформи.** Mobile web особливо чутливий: процесор слабший, тому поріг бюджету на телефоні практично важливіший, ніж на десктопі.\n\n**Як перевірити.** У Performance-профілі на мобільному емуляторі з CPU throttling 4× немає задач довше 50 мс під час взаємодії з основними кнопками."}]}, {"slug": "css-cascade", "title": "css-cascade", "kind": "foundation", "intro_md": "_Фундамент. Як браузер вирішує, який стиль застосувати. Формат — templates/principle.md. Лише рівні A і B._", "entries": [{"id": "cs-001", "title": "Порядок каскаду: origin, importance, specificity, source order", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Стилізуй компоненти одним класом; не спирайся на селектори тегів чи ID і не додавай !important для перемоги над іншим кодом.", "sources_md": "[MDN — Cascade](https://developer.mozilla.org/en-US/docs/Web/CSS/Cascade), [CSS Cascading and Inheritance Level 4](https://www.w3.org/TR/css-cascade-4/)", "body_md": "**Правило.** Стилізуй компоненти одним класом; не спирайся на селектори тегів чи ID і не додавай `!important` для перемоги над іншим кодом.\n\n**Чому.** Специфічність і порядок джерела визначають переможця. Вкладені селектори й `!important` роблять наступні зміни крихкими: щоб перебити одне правило, треба додати ще сильніше.\n\n**Коли не застосовувати.** `!important` доречний для утилітарних класів (наприклад, `hidden`) або для перевизначення стилів сторонньої бібліотеки, якщо іншого шляху немає. Залишай коментар, чому він тут.\n\n**Платформи.** Однаково у всіх браузерах. Для мобільних сторінок важливо, щоб стилі медіа-запитів також не конфліктували зі специфічністю базових правил.\n\n**Як перевірити.** У DevTools на вкладці Computed для елемента видно, яке правило перемогло; кількість `!important` у проєкті зменшується або не зростає."}, {"id": "cs-002", "title": "Шари @layer керують порядком без війни специфічності", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Розділяй стилі на шари (reset, base, components, utilities, overrides) через @layer і оголошуй порядок один раз на початку файлу.", "sources_md": "[MDN — @layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer), [CSS Cascading and Inheritance Level 5](https://www.w3.org/TR/css-cascade-5/)", "body_md": "**Правило.** Розділяй стилі на шари (`reset`, `base`, `components`, `utilities`, `overrides`) через `@layer` і оголошуй порядок один раз на початку файлу.\n\n**Чому.** Шари додають рівень каскаду над специфічністю: правило з пізнішого шару перемагає незалежно від того, наскільки воно «специфічне». Це прибирає потребу збільшувати селектори.\n\n**Коли не застосовувати.** Невеликі проєкти без сторонніх бібліотек можуть обійтися звичайним каскадом. Для старих браузерів, що не підтримують `@layer`, перевір цільову матрицю підтримки перед впровадженням.\n\n**Платформи.** Web. Підтримку в цільових браузерах звіряй з MDN compat-таблицею перед використанням у продакшені.\n\n**Як перевірити.** Стиль компонента перевизначається через шар `overrides` без `!important` і без підвищення специфічності."}]}, {"slug": "js-runtime", "title": "js-runtime", "kind": "foundation", "intro_md": "_Фундамент. Як виконується JavaScript у браузері: один потік, черга подій, слухачі. Формат — templates/principle.md. Лише рівні A і B._", "entries": [{"id": "jr-001", "title": "JavaScript однопотоковий: важка робота відкладає UI", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "CPU-важкі обчислення (парсинг великих JSON, фільтрація тисяч рядків, криптографія) виноси у Web Worker, а в головному потоці тримай лише оновлення UI.", "sources_md": "[MDN — Event loop](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop), [MDN — Web Workers API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API)", "body_md": "**Правило.** CPU-важкі обчислення (парсинг великих JSON, фільтрація тисяч рядків, криптографія) виноси у Web Worker, а в головному потоці тримай лише оновлення UI.\n\n**Чому.** Event loop виконує одну задачу за раз. Поки обчислення триває, браузер не обробляє тапи й не малює кадри.\n\n**Коли не застосовувати.** Асинхронний `fetch` не блокує потік сам по собі: його чекання не є роботою CPU. Воркер має вартість (серіалізація даних між потоками), тож для дрібних задач він зайвий.\n\n**Платформи.** Mobile web: воркери доступні в мобільних браузерах, але бюджет CPU на телефоні менший, тому межа «важко» настає раніше.\n\n**Як перевірити.** Під час тривалої операції кнопки лишаються реактивними; у Performance немає довгих задач у головному потоці."}, {"id": "jr-002", "title": "Слухачі подій: capture, bubble, passive", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Для scroll, wheel, touchstart і touchmove став { passive: true }, якщо не викликаєш preventDefault(); один слухач на контейнер через делегування замість слухача на кожному елементі.", "sources_md": "[MDN — EventTarget.addEventListener(), опція passive](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)", "body_md": "**Правило.** Для `scroll`, `wheel`, `touchstart` і `touchmove` став `{ passive: true }`, якщо не викликаєш `preventDefault()`; один слухач на контейнер через делегування замість слухача на кожному елементі.\n\n**Чому.** Прапорець `passive` повідомляє браузеру, що обробник не блокує прокрутку, тож він може прокручувати без очікування JS. Делегування зменшує кількість слухачів і спрощує динамічні списки.\n\n**Коли не застосовувати.** Якщо обробник має викликати `preventDefault()` (наприклад, власний свайп), `passive` має бути `false`. Делегування не потрібне для однієї статичної кнопки.\n\n**Платформи.** Mobile web: прокрутка й тапи найчутливіші до блокування, тож пункт особливо важливий для touch-інтерфейсів.\n\n**Як перевірити.** У Chrome DevTools немає попереджень «non-passive event listener» у консолі під час прокрутки."}]}, {"slug": "css-layout", "title": "css-layout", "kind": "topic", "intro_md": "_Курована база. Формат — templates/principle.md. Лише рівні A і B._", "entries": [{"id": "cl-001", "title": "Flex для одновимірного, Grid для двовимірного", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Рядок кнопок, навігацію або картки в одному напрямку роби через Flex; сітку, де важливі і рядки, і колонки (галерея, дашборд), — через Grid.", "sources_md": "[MDN — CSS Flexible Box Layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout), [MDN — CSS Grid Layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout)", "body_md": "**Правило.** Рядок кнопок, навігацію або картки в одному напрямку роби через Flex; сітку, де важливі і рядки, і колонки (галерея, дашборд), — через Grid.\n\n**Чому.** Flex розподіляє простір уздовж однієї осі, Grid — уздовж двох. Вибір інструмента за геометрією зменшує кількість обхідних правил (`float`, фіксовані ширини).\n\n**Коли не застосовувати.** Для простого центрування одного елемента обидва працюють; обирай той, що читається краще для команди.\n\n**Платформи.** Web. На мобільному для вузьких екранів Flex із `flex-wrap` часто простіший за Grid з фіксованими колонками.\n\n**Як перевірити.** Розкладка без фіксованих `width` у пікселях у вкладених контейнерах; при зміні ширини вʼюпорту елементи переносяться без обрізання."}, {"id": "cl-002", "title": "Логічні властивості для напрямку тексту", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Для відступів і меж використовуй логічні властивості (margin-inline-start, padding-block, inset-inline) замість left/right/top/bottom, якщо інтерфейс може стати двонаправленим.", "sources_md": "[MDN — CSS logical properties and values](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values)", "body_md": "**Правило.** Для відступів і меж використовуй логічні властивості (`margin-inline-start`, `padding-block`, `inset-inline`) замість `left`/`right`/`top`/`bottom`, якщо інтерфейс може стати двонаправленим.\n\n**Чому.** Логічні властивості прив'язані до напрямку тексту (`writing-mode`, `direction`), тож один набір правил працює і для LTR (українська, англійська), і для RTL (арабська, іврит) без дублювання.\n\n**Коли не застосовувати.** Якщо продукт точно лише LTR і не планує локалізацію, вартість міграції може не виправдати вигоду. Сторонні компоненти з фізичними властивостями ламають симетрію — перевір їх окремо.\n\n**Платформи.** Web. Для мобільних застосунків поняття відрізняються: перевіряй `leading`/`trailing` на платформі.\n\n**Як перевірити.** Перемикання `dir=\"rtl\"` на `<html>` не ламає відступи й вирівнювання кнопок."}, {"id": "cl-003", "title": "Адаптивні розміри через min(), max(), clamp()", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Для розмірів шрифту, відступів і ширини контейнерів задавай діапазон clamp(мін, пропорційно, макс) замість набору фіксованих значень під кожну ширину.", "sources_md": "[MDN — clamp()](https://developer.mozilla.org/en-US/docs/Web/CSS/clamp), [MDN — min()](https://developer.mozilla.org/en-US/docs/Web/CSS/min)", "body_md": "**Правило.** Для розмірів шрифту, відступів і ширини контейнерів задавай діапазон `clamp(мін, пропорційно, макс)` замість набору фіксованих значень під кожну ширину.\n\n**Чому.** Значення плавно змінюються між межами, тому немає різких стрибків на межах брейкпоінтів і менше медіа-запитів.\n\n**Коли не застосовувати.** Для текстів, які мають відповідати точній типографській шкалі дизайн-системи, токени краще фіксувати, а `clamp` використовувати лише в межах токена.\n\n**Платформи.** Mobile web: `clamp` з відносними одиницями (`rem`, `vw`) узгоджується з налаштуваннями розміру шрифту системи. Не блокуй масштабування через `px` для шрифтів.\n\n**Як перевірити.** Ширина контейнера тексту на 320, 390 і 1280 CSS px має бути в очікуваному діапазоні без горизонтального скролу."}, {"id": "cl-004", "title": "⚠️ Міф: «z-index: 9999 вирішує проблему шарів»", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": true, "group": null, "summary": "Не піднімай z-index до великих значень; створюй один керований стек шарів (модалки, тости, випадаючі меню) і розуміти, які батьківські елементи створюють stacking context.", "sources_md": "[MDN — Stacking context](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_positioned_layout/Stacking_context)", "body_md": "**Правило.** Не піднімай `z-index` до великих значень; створюй один керований стек шарів (модалки, тости, випадаючі меню) і розуміти, які батьківські елементи створюють stacking context.\n\n**Чому.** `z-index` діє лише в межах свого stacking context. Якщо батько створив контекст (через `opacity < 1`, `transform`, `position` з `z-index` тощо), число в дитині не вийде за його межі, тож «9999» не допомагає.\n\n**Коли не застосовувати.** Для одного шару без вкладених контекстів `z-index` просто працює; міф стосується спроб вирішити проблему числом замість аналізу контекстів.\n\n**Платформи.** Web. Однаково в усіх браузерах.\n\n**Як перевірити.** У DevTools видно, який батько створив stacking context; перенесення шару в один корінь вирішує проблему без збільшення числа."}]}, {"slug": "forms", "title": "forms", "kind": "topic", "intro_md": "_Курована база. Формат — templates/principle.md. Лише рівні A і B._", "entries": [{"id": "fm-001", "title": "Видима підпис поля, звʼязаний через label", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Кожне поле має видимий <label>, звʼязаний через for/id (або обгортку); placeholder не замінює підпис.", "sources_md": "[MDN — label](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label), [WCAG 2.2 — 3.3.2 Labels or Instructions](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html)", "body_md": "**Правило.** Кожне поле має видимий `<label>`, звʼязаний через `for`/`id` (або обгортку); placeholder не замінює підпис.\n\n**Чому.** Placeholder зникає після введення, а без звʼязку з полем скрінрідер не озвучить назву. WCAG 3.3.2 вимагає підписи або інструкції для введення.\n\n**Коли не застосовувати.** Пошукове поле з кнопкою-лупою може мати прихований підпис, якщо назва очевидна з контексту; видимість для користувача все одно лишається важливою.\n\n**Платформи.** Web і мобільний web. На телефоні підпис має лишатися над полем, а не всередині, щоб не губитись при клавіатурі.\n\n**Як перевірити.** Клік на текст підпису переводить фокус у поле; у дереві доступності поле має назву."}, {"id": "fm-002", "title": "Помилки: що сталося і як виправити, біля поля і в підсумку", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Текст помилки описує, що не так, і як виправити, стоїть біля відповідного поля і звʼязаний з ним (aria-describedby); при відправці з кількома помилками показуй підсумок з посиланнями на поля.", "sources_md": "[WCAG 2.2 — 3.3.1 Error Identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html), [GOV.UK Design System — Error summary](https://design-system.service.gov.uk/components/error-summary/)", "body_md": "**Правило.** Текст помилки описує, що не так, і як виправити, стоїть біля відповідного поля і звʼязаний з ним (`aria-describedby`); при відправці з кількома помилками показуй підсумок з посиланнями на поля.\n\n**Чому.** Помилка, яку не видно або не звʼязано з полем, змушує шукати її вручну. WCAG 3.3.1 вимагає, щоб помилка була визначена текстом, а не лише кольором.\n\n**Коли не застосовувати.** Для одного поля без відправки достатньо інлайн-повідомлення. Не повідомляй про помилку, поки користувач ще вводить (окрім явних обмежень, як-от довжина пароля).\n\n**Платформи.** Web і мобільний web. На мобільному фокус переводь на перше помилкове поле, щоб користувач бачив контекст.\n\n**Як перевірити.** Відправка порожньої форми показує підсумок з посиланнями; кожна помилка озвучується скрінрідером разом із полем."}, {"id": "fm-003", "title": "Нативна валідація як перший шар, сервер як істина", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Використовуй type, required, pattern, min/max, inputmode і autocomplete для першого рівня перевірки і Constraint Validation API для повідомлень; сервер повторює перевірку й не покладається на клієнт.", "sources_md": "[MDN — Constraint validation](https://developer.mozilla.org/en-US/docs/Web/HTML/Constraint_validation), [MDN — autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete)", "body_md": "**Правило.** Використовуй `type`, `required`, `pattern`, `min`/`max`, `inputmode` і `autocomplete` для першого рівня перевірки і Constraint Validation API для повідомлень; сервер повторює перевірку й не покладається на клієнт.\n\n**Чому.** Нативні атрибути дають правильну клавіатуру на телефоні, автозаповнення і базову доступність без коду. Клієнтська перевірка — зручність, а не безпека.\n\n**Коли не застосовувати.** Складні правила (узгодження полів, асинхронна перевірка унікальності) винось у JS або на сервер. Не покладайся на `pattern` для обмежень, які браузер трактує по-різному.\n\n**Платформи.** Mobile web: `inputmode=\"numeric\"` або `type=\"tel\"` відкриває потрібну клавіатуру; не ламай її неправильним `type`.\n\n**Як перевірити.** Поле телефону на мобільному відкриває цифрову клавіатуру, а відправка без сервера-перевірки неможлива через зламаний запит (тест з вимкненим JS)."}]}, {"slug": "frontend-security", "title": "frontend-security", "kind": "topic", "intro_md": "_Курована база. Формат — templates/principle.md. Лише рівні A і B._", "entries": [{"id": "sec-001", "title": "Екранувати за замовчуванням: textContent, а не innerHTML", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Текст від користувача або з API вставляй через textContent або фреймворкову екранізацію; innerHTML, dangerouslySetInnerHTML і eval використовуй лише з перевіреним санітизованим вмістом.", "sources_md": "[OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)", "body_md": "**Правило.** Текст від користувача або з API вставляй через `textContent` або фреймворкову екранізацію; `innerHTML`, `dangerouslySetInnerHTML` і `eval` використовуй лише з перевіреним санітизованим вмістом.\n\n**Чому.** Вставлений HTML з недовіреного джерела виконує скрипти в контексті сайту (XSS): вони читають сесію, змінюють сторінку, відправляють дані.\n\n**Коли не застосовувати.** Вставка статичної розмітки, яку автор проєкту написав сам, не є XSS-ризиком. Якщо потрібен багатий текст від користувача, використовуй перевірений санітизатор.\n\n**Платформи.** Web і mobile web однаково. У WebView мобільних застосунків ризик вищий, якщо дозволено виконання довільного JS.\n\n**Як перевірити.** Введення `<img src=x onerror=alert(1)>` у будь-яке текстове поле відображається як текст, а не виконується."}, {"id": "sec-002", "title": "Політика CSP обмежує джерела скриптів", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Віддавай заголовок Content-Security-Policy з явним переліком джерел скриптів і стилів; уникай unsafe-inline і unsafe-eval, а інлайн-скрипти заміняй на файли або nonce.", "sources_md": "[MDN — Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy), [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)", "body_md": "**Правило.** Віддавай заголовок `Content-Security-Policy` з явним переліком джерел скриптів і стилів; уникай `unsafe-inline` і `unsafe-eval`, а інлайн-скрипти заміняй на файли або nonce.\n\n**Чому.** CSP не дає браузеру виконати скрипт, якого немає в політиці, навіть якщо XSS вже потрапив у сторінку. Це другий шар захисту поверх екранування.\n\n**Коли не застосовувати.** Для локальної розробки політику можна ослабити, але продакшн-політика має бути строгою. Старі сторонні віджети можуть потребувати винятків, які треба задокументувати.\n\n**Платформи.** Web. Мобільний web успадковує ту саму політику; не забудь перевірити вбудовані WebView.\n\n**Як перевірити.** У консолі браузера немає порушень CSP на основних сторінках; спроба виконати інлайн-скрипт блокується і видає повідомлення про політику."}, {"id": "sec-003", "title": "⚠️ Міф: «localStorage безпечний для токенів сесії»", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": true, "group": null, "summary": "Не зберігай токени сесії або оновлення в localStorage чи sessionStorage; використовуй cookie з HttpOnly, Secure і SameSite, щоб скрипт не міг їх прочитати.", "sources_md": "[OWASP — HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html), [MDN — HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies)", "body_md": "**Правило.** Не зберігай токени сесії або оновлення в `localStorage` чи `sessionStorage`; використовуй cookie з `HttpOnly`, `Secure` і `SameSite`, щоб скрипт не міг їх прочитати.\n\n**Чому.** Будь-який скрипт на сторінці (включно зі стороннім або внесеним через XSS) може прочитати `localStorage`. Cookie з `HttpOnly` недоступні з JavaScript, тож навіть успішний XSS не віддасть токен.\n\n**Коли не застосовувати.** Не-чутливі налаштування інтерфейсу (тема, мова) у `localStorage` безпечні. Міф стосується лише секретів.\n\n**Платформи.** Web. У мобільних застосунках на WebView токени треба зберігати в захищеному сховищі платформи, а не в веб-сховищі.\n\n**Як перевірити.** В DevTools → Application немає токенів у Local Storage і Session Storage; сесійна cookie має прапорці HttpOnly і Secure."}]}, {"slug": "javascript", "title": "javascript", "kind": "topic", "intro_md": "_Курована база. Формат — templates/principle.md. Лише рівні A і B._", "entries": [{"id": "js-001", "title": "Батчити читання й запис DOM, щоб уникати reflow", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Спочатку зчитуй усі геометричні властивості (offsetHeight, getBoundingClientRect()), потім записуй зміни; не чергуй читання й запис у циклі.", "sources_md": "[MDN — Reflow (глосарій)](https://developer.mozilla.org/en-US/docs/Glossary/Reflow)", "body_md": "**Правило.** Спочатку зчитуй усі геометричні властивості (`offsetHeight`, `getBoundingClientRect()`), потім записуй зміни; не чергуй читання й запис у циклі.\n\n**Чому.** Читання геометрії після запису змушує браузер негайно перерахувати layout. Повторювані цикли «запис-читання» дають багато зайвих reflow.\n\n**Коли не застосовувати.** Для одиничної зміни чергування не має значення. Сучасні фреймворки батчать оновлення самі, тож правило стосується прямих маніпуляцій DOM.\n\n**Платформи.** Mobile web: зайві reflow коштують більше на слабкому процесорі.\n\n**Як перевірити.** У Performance-профілі цикл прокрутки або оновлення списку не містить серій «Forced reflow»."}, {"id": "js-002", "title": "Динамічний import для розбиття коду", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Рідко використовуваний код (модалка з налаштуваннями, редактор, карта) завантажуй через import() у момент потреби, а не в початковому бандлі.", "sources_md": "[MDN — import(): dynamic import](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import#dynamic_imports)", "body_md": "**Правило.** Рідко використовуваний код (модалка з налаштуваннями, редактор, карта) завантажуй через `import()` у момент потреби, а не в початковому бандлі.\n\n**Чому.** Менший стартовий JS швидше парситься і виконується, що важливо на мобільних мережах і пристроях. Вартість — затримка першого відкриття, тому модуль має бути невеликим або попередньо завантажуватись за наміром користувача.\n\n**Коли не застосовувати.** Критичні для першого екрана модулі не розбивай. Якщо модуль відкривається в кожному сеансі, динамічний import нічого не дає.\n\n**Платформи.** Mobile web: найбільший виграш на повільних з'єднаннях.\n\n**Як перевірити.** Початковий бандл (розмір у Network) не містить коду модалок, які відкриваються після взаємодії."}, {"id": "js-003", "title": "Прогресивне покращення: основна дія працює без JS", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Побудуй критичний шлях (перехід за посиланням, відправка форми) на HTML, а JavaScript додавай як покращення: <a href> замість <div onclick>, <form action> як запасний варіант.", "sources_md": "[MDN — Progressive enhancement (глосарій)](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement)", "body_md": "**Правило.** Побудуй критичний шлях (перехід за посиланням, відправка форми) на HTML, а JavaScript додавай як покращення: `<a href>` замість `<div onclick>`, `<form action>` як запасний варіант.\n\n**Чому.** Сторінка доступна, поки скрипт не завантажився або впав, і краще працює з допоміжними технологіями, бо семантика вже правильна.\n\n**Коли не застосовувати.** Складні застосунки (редактори, real-time інтерфейси) не можуть бути повністю без JS; тут правило стосується базових сценаріїв.\n\n**Платформи.** Web. У мобільних мережах з нестабільним зв'язком ефект помітніший.\n\n**Як перевірити.** Вимкни JavaScript у DevTools: головний сценарій (знайти, відкрити, відправити) лишається доступним."}]}, {"slug": "responsive", "title": "responsive", "kind": "topic", "intro_md": "_Курована база. Фокус — mobile web. Формат — templates/principle.md. Лише рівні A і B._", "entries": [{"id": "rs-001", "title": "Viewport: width=device-width без блокування масштабу", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Використовуй <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> і не став maximum-scale=1 або user-scalable=no.", "sources_md": "[MDN — Viewport meta tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Viewport_meta_tag), [WCAG 2.2 — 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)", "body_md": "**Правило.** Використовуй `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` і не став `maximum-scale=1` або `user-scalable=no`.\n\n**Чому.** Без `width=device-width` мобільний браузер малює сторінку на ширині desktop і зменшує її. Блокування масштабу забороняє користувачу збільшити текст, що порушує вимоги до зміни розміру тексту.\n\n**Коли не застосовувати.** Немає винятків для контентних сторінок. Для full-screen застосунків (ігри, карти) масштабування все одно має лишатися доступним для тексту поза картою.\n\n**Платформи.** Mobile web: специфічне правило для телефонів і планшетів; на десктопі мета-тег не впливає.\n\n**Як перевірити.** На телефоні подвійний тап або щипок збільшує текст; у HTML немає `user-scalable=no`."}, {"id": "rs-002", "title": "Reflow на ширині 320 CSS px без горизонтального скролу", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Контент має переноситися в колонку на ширині 320 CSS px (еквівалент 400% масштабування на 1280 px) без прокрутки по горизонталі, окрім таблиць, карт і схем.", "sources_md": "[WCAG 2.2 — 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)", "body_md": "**Правило.** Контент має переноситися в колонку на ширині 320 CSS px (еквівалент 400% масштабування на 1280 px) без прокрутки по горизонталі, окрім таблиць, карт і схем.\n\n**Чому.** Це вимога WCAG 1.4.10 для людей зі зниженим зором, які збільшують сторінку. Горизонтальний скрол у мобільних браузерах також ламає навігацію.\n\n**Коли не застосовувати.** Таблиці даних і складні діаграми можуть мати власний скрол, якщо контейнер позначено і він доступний з клавіатури.\n\n**Платформи.** Mobile web: 320 px — типова ширина маленьких телефонів; перевіряй саме її.\n\n**Як перевірити.** У DevTools ширина вʼюпорту 320 px: немає горизонтальної смуги прокрутки сторінки, а весь текст читається."}, {"id": "rs-003", "title": "Цілі дотику: мінімум 24×24, краще 44×44 CSS px", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Інтерактивні елементи мають ціль не менше 24×24 CSS px (рівень AA) і рекомендовано 44×44 CSS px для основних дій; відстань між сусідніми цілями теж має бути достатньою.", "sources_md": "[WCAG 2.2 — 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), [WCAG 2.2 — 2.5.5 Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html)", "body_md": "**Правило.** Інтерактивні елементи мають ціль не менше 24×24 CSS px (рівень AA) і рекомендовано 44×44 CSS px для основних дій; відстань між сусідніми цілями теж має бути достатньою.\n\n**Чому.** Маленькі цілі пальцем легко промахнути, особливо людям з тремором або при русі. WCAG 2.5.8 задає мінімум, 2.5.5 (AAA) — комфортний розмір.\n\n**Коли не застосовувати.** Текстові посилання всередині абзацу з достатнім простором можуть бути меншими, якщо вони відповідають винятку WCAG 2.5.8 (inline).\n\n**Платформи.** Mobile web: тач-цілі критичні. Для iOS і Android орієнтири HIG і Material відрізняються, але практичний мінімум подібний.\n\n**Як перевірити.** DevTools показує розмір області натискання; основні кнопки мають не менше 44 px, а сусідні не перекриваються."}]}, {"slug": "state-data", "title": "state-data", "kind": "topic", "intro_md": "_Курована база. Формат — templates/principle.md. Лише рівні A і B._", "entries": [{"id": "sd-001", "title": "Сервер — джерело істини, клієнт — кеш", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Дані з сервера (списки, профіль, статуси) зберігай як кеш з часом життя і умовою оновлення; не дублюй їх у глобальному сторі, якщо вони не потрібні для локального UI-стану.", "sources_md": "[TanStack Query — Overview](https://tanstack.com/query/latest/docs/framework/react/overview)", "body_md": "**Правило.** Дані з сервера (списки, профіль, статуси) зберігай як кеш з часом життя і умовою оновлення; не дублюй їх у глобальному сторі, якщо вони не потрібні для локального UI-стану.\n\n**Чому.** Дубльовані копії розходяться з сервером: видалений запис лишається в списку, а оновлення в одній вкладці не видно в іншій. Кеш з інвалідацією тримає одне джерело істини.\n\n**Коли не застосовувати.** Чисто локальний стан (відкрите меню, поточна вкладка) не належить серверу; для нього достатньо локального стану компонента.\n\n**Платформи.** Web і mobile web однаково. У PWA офлайн-кеш додає ще один шар, який треба синхронізувати.\n\n**Як перевірити.** Після зміни на сервері (або в іншій вкладці) інтерфейс оновлюється без ручного перезавантаження або виходить із застарілим статусом лише протягом заданого часу."}, {"id": "sd-002", "title": "Три стани даних: завантаження, помилка, порожньо", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Кожен екран із даними має явні стани: завантаження (skeleton або спінер), помилка (з діями «повторити»), порожньо (з поясненням і дією); запит, який більше не потрібен, скасовуй через AbortController.", "sources_md": "[MDN — AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController), [MDN — Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)", "body_md": "**Правило.** Кожен екран із даними має явні стани: завантаження (skeleton або спінер), помилка (з діями «повторити»), порожньо (з поясненням і дією); запит, який більше не потрібен, скасовуй через `AbortController`.\n\n**Чому.** Без стану помилки користувач бачить порожній екран і не знає, чи це баг, чи відсутність даних. Скасування запитів запобігає поверненню застарілих відповідей після швидкої зміни фільтра.\n\n**Коли не застосовувати.** Миттєві локальні операції без мережі не потребують стану завантаження. Не показуй спінер менше ніж на кілька сотень мілісекунд, інакше він мерехтить.\n\n**Платформи.** Mobile web: слабкий звʼязок робить стан помилки частішим, тому кнопка «повторити» важлива.\n\n**Як перевірити.** Імітація офлайн або затримки в DevTools показує відповідний стан, а зміна фільтра швидко поспіль не повертає результат попереднього запиту."}, {"id": "sd-003", "title": "URL як стан: фільтри, сторінка, вибір", "level": "B", "status": "active", "checked": "2026-11-10", "severity": null, "unverified": true, "myth": false, "group": null, "summary": "Стан, який користувач хоче передати або повернути (фільтри, пагінація, вкладка), зберігай у query-параметрах URL; персональні й чутливі дані в URL не клади.", "sources_md": "[MDN — History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API), [MDN — URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams)", "body_md": "**Правило.** Стан, який користувач хоче передати або повернути (фільтри, пагінація, вкладка), зберігай у query-параметрах URL; персональні й чутливі дані в URL не клади.\n\n**Чому.** Посилання з фільтром відтворює той самий вигляд, «назад» працює очікувано, а сторінку можна оновити без втрати контексту. Чутливі дані в URL потрапляють в історію, логи і реферери.\n\n**Коли не застосовувати.** Тимчасові стани (відкрита модалка без значення, фокус) в URL не потрібні і засмічують адресу.\n\n**Платформи.** Mobile web: адресний рядок і «назад» на телефоні часто єдиний спосіб повернутися, тож стан в URL особливо корисний.\n\n**Як перевірити.** Копія URL після фільтрації, відкрита в новій вкладці, показує той самий результат; у URL немає персональних даних."}]}], "inbox": [], "docs": [{"slug": "sources", "title": "Джерела", "md": "# Джерела\n\n| Джерело | Тип | Довіра | Що беремо |\n|---|---|---|---|\n| MDN Web Docs (developer.mozilla.org) | документація | B | CSS, HTML, JS, Web API, compat |\n| WHATWG HTML Standard (html.spec.whatwg.org) | стандарт | B | event loop, форми, поведінка браузера |\n| W3C CSS Working Drafts (w3.org/TR) | стандарт | B | каскад, шари, layout |\n| ECMAScript (tc39.es/ecma262) | стандарт | B | мова JavaScript |\n| W3C WAI — WCAG 2.2 (w3.org/WAI/WCAG22) | стандарт | B | форми, цілі дотику, reflow, зміна тексту |\n| OWASP Cheat Sheet Series (cheatsheetseries.owasp.org) | практика безпеки | B | XSS, CSP, зберігання токенів |\n| GOV.UK Design System (design-system.service.gov.uk) | гайдлайн + ресерч | B | помилки у формах, підсумок помилок |\n| Web Almanac / HTTP Archive (almanac.httparchive.org) | великі дані | A | поширеність практик у вебі (лише як підтвердження) |\n| web.dev (Google) | статті | C/B | продуктивність (Core Web Vitals), перевірити кожну статтю окремо |\n| TanStack Query (tanstack.com/query) | документація бібліотеки | B | стан, кеш, серверні дані |\n\nДодавати нові джерела з поясненням, чому їм довіряємо. Джерела, які тільки описують власний продукт, не беремо як доказ.\n"}, {"slug": "curation", "title": "Журнал курації", "md": "# Журнал курації\n\n| Дата | Додано | Злито | Deprecated | Нотатки |\n|---|---|---|---|---|\n| 2026-11-10 | 0 | 0 | 0 | Старт проєкту. Фокус mobile web, аудиторія фронтендер + дизайнер. |\n| 2026-11-10 | 25 | 0 | 0 | Фундамент: browser-model (2), css-cascade (2), js-runtime (2). Теми: css-layout (3 + міф), javascript (3), forms (3), state-data (3), responsive (3), frontend-security (3 + міф). Усе з памʼяті — `звірено: ні`, URL на MDN/W3C/WCAG/OWASP/GOV.UK треба звірити. Числа в записах (50 мс, 24/44 px, 320 px) — з WCAG і Long Tasks API, звірити. |\n"}, {"slug": "roadmap", "title": "Roadmap", "md": "# Roadmap\n\n## Фаза 0 — Фундамент ✅\n- [x] Структура репозиторію (як designer-man)\n- [x] Формат записів і рівні доказовості\n- [x] Фундамент: browser-model, css-cascade, js-runtime (2026-11-10)\n- [x] Теми з першою порцією: css-layout, javascript, forms, state-data, responsive, frontend-security — по 3 записи (2026-11-10)\n- [x] Команди `/daily-digest` і `/curate`\n\n## Фаза 1 — Накопичення (4–8 тижнів)\n- [ ] Щоденна рутина о 9:00 і щотижнева курація\n- [ ] Звірити всі записи з `звірено: ні` (URL, цитати, версії браузерів)\n- [ ] Заповнити теми мінімум до 10 записів рівня A/B на тему\n- [ ] Додати тему handoff (макет → компонент, токени в коді) — узгодити з designer-man\n- [ ] Визначити моніторинг підтримки браузерів (Baseline) як джерело для рішень про `@layer`, `:has()` тощо\n\n## Фаза 2 — Прототип агента\n- [ ] `agent/SYSTEM.md` — особистість, принципи мислення, формат відповіді\n- [ ] Скіли: генерація компонентів (перший), далі — ревʼю коду, a11y-аудит реалізації, аудит продуктивності\n- [ ] Евали: набір фрагментів коду з еталонними відповідями\n- [ ] Порівняння: агент vs. базова модель на тих самих кейсах\n\n## Фаза 3 — Незалежність\n- [ ] Упаковка як Claude Code plugin / Agent SDK застосунок\n- [ ] Інтеграція з репозиторієм (PR-коментарі з посиланнями на id практик)\n- [ ] Публікація вʼювера (GitHub + Vercel, як designer-man)\n"}, {"slug": "about", "title": "Про проєкт", "md": "# Frontender Man\n\nНезалежний фронтенд-агент, який росте з живої бази знань. Фокус — mobile web; аудиторія — фронтендери і дизайнери, які передають макети в код (handoff).\n\n**Ідея:** щодня збираємо свіжі знання про фронтенд → відбираємо найкращі практики → перетворюємо їх на правила й чеклісти → з них збираємо агента, який вміє ревʼювати реалізацію, радити щодо коду й перекладати макет у компоненти.\n\nСпільна частина з [Designer Man](../designer-man/README.md): правила роботи, формат записів, рівні доказовості, вʼювер. Практики з UX і дизайну не дублюються — стоять посилання.\n\n## Як це працює\n\n```\nджерела ──► knowledge/inbox/  ──►  knowledge/principles/  ──►  agent/\n (щодня)    сирі нотатки дня       відібрані практики          системний промпт,\n            /daily-digest          /curate (щотижня)           скіли, евали\n```\n\n## Структура\n\n```\nknowledge/\n  inbox/        сирі щоденні дайджести (нічого не видаляємо)\n  principles/   курована база: одна тема — один файл\n  sources/      перелік джерел і їх рівень довіри\nviewer/         HTML-вʼювер бази (build.py → index.html)\nagent/          майбутній агент: промпт, скіли, евали\ntemplates/      шаблони записів\nROADMAP.md      план робіт\n```\n\n## Вʼювер\n\n```bash\npython3 viewer/build.py   # перезібрати після змін у knowledge/\nopen viewer/index.html    # відкрити\n```\n"}], "reviews": [], "public": false};
+
+const LEVEL = { A: "Дослідження / дані", B: "Консенсус індустрії", C: "Думка / тренд" };
+const STATUS = { active: "активна", watch: "спостерігаємо", deprecated: "застаріла" };
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const plural = (n, one, few, many) => {
+  const m10 = n % 10, m100 = n % 100;
+  return n + " " + (m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many);
+};
+
+/* ── Markdown ───────────────────────── */
+function md(src) {
+  if (!src) return "";
+  let html = window.marked ? marked.parse(src, { mangle: false, headerIds: false }) : `<pre>${esc(src)}</pre>`;
+  const t = document.createElement("div");
+  t.innerHTML = html;
+  t.querySelectorAll("a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+  t.querySelectorAll("table").forEach(tb => { const w = document.createElement("div"); w.className = "tbl"; tb.replaceWith(w); w.append(tb); });
+  return t.innerHTML;
+}
+function mdInline(src) {
+  return window.marked ? marked.parseInline(src || "").replace(/<a /g, '<a target="_blank" rel="noopener" ') : esc(src);
+}
+
+/* ── Індекс ─────────────────────────── */
+const ENTRIES = DATA.topics.flatMap(t => t.entries.map(e => ({ ...e, topic: t })));
+const topicBySlug = Object.fromEntries(DATA.topics.map(t => [t.slug, t]));
+const PRACTICES = ENTRIES.filter(e => e.topic.kind !== "checks");
+const levelCount = l => PRACTICES.filter(e => e.level === l).length;
+const REVIEWS = DATA.reviews || [];
+const entryLink = id => { const e = ENTRIES.find(x => x.id === id); return e ? `<a href="#/t/${e.topic.slug}/${id}">${esc(id)}</a>` : esc(id); };
+const SEV = { critical: "критично", major: "суттєво", minor: "дрібно", polish: "шліфування" };
+
+/* ── Сайдбар ───────────────────────── */
+function renderSidebar(current) {
+  const link = (href, label, n, key) => {
+    const empty = n === 0;
+    return `<li><a href="${href}" class="${empty ? "empty" : ""}" ${current === key ? 'aria-current="page"' : ""}>
+      <span>${esc(label)}</span>${n != null ? `<span class="n">${empty ? "—" : n}</span>` : ""}</a></li>`;
+  };
+  const tl = kind => DATA.topics.filter(t => t.kind === kind)
+    .map(t => link(`#/t/${t.slug}`, t.title, t.entries.length || (t.intro_md.length > 200 ? null : 0), "t/" + t.slug)).join("");
+  $("#sidebar").innerHTML = `
+    <div><h2 class="label">Огляд</h2><ul>${link("#/", "Головна", null, "")}</ul></div>
+    <div><h2 class="label">Фундамент</h2><ul>${tl("foundation")}</ul></div>
+    <div><h2 class="label">Теми</h2><ul>${tl("topic")}</ul></div>
+    <div><h2 class="label">${DATA.public ? "Перевірки" : "Ревʼю"}</h2><ul>${DATA.public ? "" : link("#/reviews", "Усі ревʼю", REVIEWS.length, "reviews")}${tl("checks")}</ul></div>
+    <div><h2 class="label">Щоденник</h2><ul>${link("#/inbox", "Inbox", DATA.inbox.length, "inbox")}</ul></div>
+    <div><h2 class="label">Проєкт</h2><ul>${DATA.docs.map(d => link(`#/d/${d.slug}`, d.title, null, "d/" + d.slug)).join("")}</ul></div>
+    <div class="legend" aria-label="Рівні доказовості">
+      ${["A", "B", "C"].map(l => `<div><span class="lvl lvl-${l}" aria-hidden="true">${l}</span>${LEVEL[l]}</div>`).join("")}
+    </div>`;
+}
+
+/* ── Сторінки ───────────────────────── */
+function pageHome() {
+  const found = DATA.topics.filter(t => t.kind === "foundation");
+  const filled = DATA.topics.filter(t => t.kind === "topic" && t.entries.length);
+  const empty = DATA.topics.filter(t => t.kind === "topic" && !t.entries.length);
+  const last = DATA.inbox[0];
+  const links = ts => ts.map(t => `<a href="#/t/${t.slug}">${esc(t.title)}</a>`).join(" · ");
+  return `
+    <h1 class="sr">Frontender Man — база знань з фронтенду</h1>
+    <div class="stripes">
+      <a class="stripe" href="#/t/${found[0]?.slug}"><div class="display">Фундамент</div>
+        <p>${found.map(t => `${esc(t.title)} (${t.entries.length || "огляд"})`).join(" · ")}</p></a>
+      <a class="stripe" href="#/t/${(filled[0] || empty[0])?.slug}"><div class="display">Теми</div>
+        <p>${filled.length ? `${filled.length} заповнено, ` : ""}${empty.length} чекають на курацію</p></a>
+      <a class="stripe" href="#/inbox"><div class="display">Inbox</div>
+        <p>${last ? `Останній дайджест: ${last.date}` : "Перший дайджест з'явиться після запуску рутини"}</p></a>
+      <a class="stripe" href="#/d/sources"><div class="display">Джерела</div>
+        <p>Кому довіряємо і чому</p></a>
+    </div>
+    <div class="home-in"><div class="stats" role="list">
+      <div class="stat" role="listitem"><b>${PRACTICES.length}</b><span>практик у базі</span></div>
+      ${["A", "B", "C"].map(l => `<div class="stat" role="listitem"><b>${levelCount(l)}</b><span>рівень ${l} — ${LEVEL[l].toLowerCase()}</span></div>`).join("")}
+    </div>
+    <p class="foot">Зібрано ${esc(DATA.built)} · оновлюється командою <code>python3 viewer/build.py</code></p></div>`;
+}
+
+const state = { level: "all", status: "all", open: new Set() };
+
+function entryHTML(e, q) {
+  const hl = s => q ? highlight(esc(s), q) : esc(s);
+  const open = state.open.has(e.id);
+  return `<li class="entry" id="${esc(e.id)}">
+    <button aria-expanded="${open}" aria-controls="b-${esc(e.id)}" data-id="${esc(e.id)}">
+      <span class="e-title">${hl(e.title)}</span>
+      <span class="e-meta">
+        ${e.myth ? `<span class="st" style="color:var(--text);border-color:var(--text)">міф</span>` : ""}
+        ${e.unverified ? `<span class="st" title="Записано з памʼяті; джерела й цифри звірить рутина">не звірено</span>` : ""}
+        ${e.severity ? `<span class="sev sev-${e.severity}">${SEV[e.severity]}</span>` : ""}
+        ${e.status !== "active" ? `<span class="st st-${e.status}">${STATUS[e.status]}</span>` : ""}
+        ${e.level ? `<span class="lvl lvl-${e.level}" title="Рівень ${e.level}: ${LEVEL[e.level]}"><span class="sr">Рівень </span>${e.level}</span>` : ""}
+        <span class="chev" aria-hidden="true"></span>
+      </span>
+      ${e.summary ? `<span class="e-sum">${hl(e.summary)}</span>` : ""}
+    </button>
+    <div class="e-body" id="b-${esc(e.id)}" ${open ? "" : "hidden"}>${open ? entryBody(e) : ""}</div>
+  </li>`;
+}
+
+function entryBody(e) {
+  const facts = [
+    `<span>id <b>${esc(e.id)}</b></span>`,
+    e.level ? `<span>рівень <b>${e.level}</b> · ${LEVEL[e.level].toLowerCase()}</span>` : "",
+    `<span>статус <b>${STATUS[e.status]}</b></span>`,
+    e.checked ? `<span>перевірено <b>${esc(e.checked)}</b></span>` : "",
+  ].join("");
+  // Блок «Перевірка» — головний інструмент агента, виносимо візуально
+  const body = md(e.body_md).replace(
+    /<(p|li)><strong>(Перевірка|Як перевірити)\.<\/strong>\s*([\s\S]*?)<\/\1>/g,
+    (_, tag, label, rest) => `<${tag}><div class="check"><span class="label check-l">${label}</span>${rest}</div></${tag}>`
+  );
+  return `<div class="e-facts">${facts}</div>
+    <div class="md">${body}</div>
+    ${e.sources_md ? `<p class="muted" style="font-size:14px;margin:12px 0 0"><b style="color:var(--text)">Джерела:</b> ${mdInline(e.sources_md)}</p>` : ""}
+    <div class="e-actions"><button class="linkbtn" style="margin:0" data-copy="${esc(e.topic?.slug || "")}/${esc(e.id)}">Скопіювати посилання</button></div>`;
+}
+
+function pageTopic(slug, focusId) {
+  const t = topicBySlug[slug];
+  if (!t) return pageMissing();
+  if (focusId) state.open.add(focusId);
+  const levels = [...new Set(t.entries.map(e => e.level).filter(Boolean))].sort();
+  const statuses = [...new Set(t.entries.map(e => e.status))];
+  const list = t.entries.filter(e =>
+    (state.level === "all" || e.level === state.level) && (state.status === "all" || e.status === state.status));
+
+  let groups = "", g = undefined;
+  if (list.length) {
+    groups = list.map(e => {
+      const head = e.group !== g && e.group ? `</ul><h2 class="label group-h">${esc(e.group)}</h2><ul class="entries">` : "";
+      g = e.group;
+      return head + entryHTML({ ...e, topic: t });
+    }).join("");
+  }
+  const seg = (name, values, labels) => values.length > 1 ? `<div class="seg" role="group" aria-label="${name === "level" ? "Рівень" : "Статус"}">
+      ${["all", ...values].map(v => `<button data-f="${name}" data-v="${v}" aria-pressed="${state[name] === v}">${v === "all" ? "Усі" : labels(v)}</button>`).join("")}</div>` : "";
+
+  return `
+    <div class="crumb"><a href="#/">Головна</a> / ${{ foundation: "Фундамент", topic: "Теми", checks: "Перевірки" }[t.kind]}</div>
+    <h1 class="display">${esc(t.title)}</h1>
+    ${t.intro_md ? `<div class="md measure intro">${md(t.intro_md)}</div>` : ""}
+    ${t.entries.length ? `
+      <div class="toolbar">
+        ${seg("level", levels, v => v)}
+        ${seg("status", statuses, v => STATUS[v])}
+        <span class="count" aria-live="polite">${plural(list.length, "практика", "практики", "практик")}</span>
+        <button class="linkbtn" data-toggle-all>${list.every(e => state.open.has(e.id)) ? "Згорнути все" : "Розгорнути все"}</button>
+      </div>
+      ${list.length ? `<ul class="entries">${groups}</ul>` : `<div class="empty-state"><h2>Нічого не знайдено</h2><p class="muted">Жодна практика не відповідає фільтрам. <button class="linkbtn" style="margin:0" data-reset>Скинути фільтри</button></p></div>`}`
+    : !t.intro_md || t.intro_md.length < 200 ? `
+      <div class="empty-state"><h2>Тема ще порожня</h2>
+        <p class="muted">Практики з'являться тут після щотижневої курації: рутина збирає знахідки в Inbox, а в неділю переносить підтверджені (рівні A і B) у цю тему.</p>
+        <p><a href="#/inbox">Подивитись Inbox →</a></p></div>` : ""}`;
+}
+
+function pageInbox(date) {
+  if (date) {
+    const d = DATA.inbox.find(x => x.date === date);
+    if (!d) return pageMissing();
+    return `<div class="crumb"><a href="#/">Головна</a> / <a href="#/inbox">Inbox</a></div>
+      <h1 class="display" style="font-size:clamp(40px,7vw,88px)">${esc(d.date)}</h1>
+      <div class="md measure intro">${md(d.md)}</div>`;
+  }
+  return `<div class="crumb"><a href="#/">Головна</a></div>
+    <h1 class="display">Inbox</h1>
+    <p class="lead measure">Сирі щоденні дайджести. Їх не редагуємо — найкраще звідси переходить у теми під час курації.</p>
+    ${DATA.inbox.length ? `<ul class="inbox-list">${DATA.inbox.map(d => {
+      const first = (d.md.match(/## Головне за день\s*\n+([^\n]+)/) || [])[1] || "";
+      return `<li><a href="#/inbox/${d.date}"><span>${esc(d.date)}</span><span class="muted" style="font-weight:400;text-align:right">${esc(first.slice(0, 90))}</span></a></li>`;
+    }).join("")}</ul>`
+    : `<div class="empty-state"><h2>Ще жодного дайджесту</h2><p class="muted">Рутина «Frontender Man — щоденний дайджест» запускається щодня близько 9:00. Після запуску перезбери вʼювер: <code>python3 viewer/build.py</code>.</p></div>`}`;
+}
+
+function pageDoc(slug) {
+  const d = DATA.docs.find(x => x.slug === slug);
+  if (!d) return pageMissing();
+  return `<div class="crumb"><a href="#/">Головна</a> / Проєкт</div>
+    <h1 class="display" style="font-size:clamp(40px,7vw,88px)">${esc(d.title)}</h1>
+    <div class="md measure intro">${md(d.md)}</div>`;
+}
+
+function highlight(html, q) {
+  const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return words.length ? html.replace(new RegExp(`(${words.join("|")})`, "gi"), "<mark>$1</mark>") : html;
+}
+
+function pageSearch(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = e => {
+    const hay = (e.id + " " + e.title + " " + e.summary + " " + e.body_md + " " + e.sources_md).toLowerCase();
+    return words.every(w => hay.includes(w));
+  };
+  const score = e => words.reduce((s, w) => s + (e.title.toLowerCase().includes(w) ? 3 : 0) + (e.id.includes(w) ? 3 : 0) + (e.summary.toLowerCase().includes(w) ? 1 : 0), 0);
+  const res = ENTRIES.filter(hit).sort((a, b) => score(b) - score(a));
+  const byTopic = {};
+  res.forEach(e => (byTopic[e.topic.slug] ||= []).push(e));
+  return `<h1 class="sr">Результати пошуку</h1>
+    <p class="results-h" aria-live="polite">${plural(res.length, "результат", "результати", "результатів")} для «${esc(q)}»</p>
+    ${res.length ? Object.entries(byTopic).map(([slug, es]) => `
+      <h2 class="label group-h"><a href="#/t/${slug}" style="text-decoration:none">${esc(topicBySlug[slug].title)}</a></h2>
+      <ul class="entries">${es.map(e => entryHTML(e, q)).join("")}</ul>`).join("")
+    : `<div class="empty-state"><h2>Нічого не знайдено</h2><p class="muted">Спробуй інше слово або id (наприклад, <code>ux-law-021</code>). Пошук іде по назвах, правилах, тексті й джерелах.</p></div>`}`;
+}
+
+function pageReviews() {
+  return `<div class="crumb"><a href="#/">Головна</a></div>
+    <h1 class="display">Ревʼю</h1>
+    <p class="lead measure">Звіти скіла design-review: бали за формулою, знахідки з перевірок, виправлення кодом.</p>
+    ${REVIEWS.length ? `<ul class="rev-list">${REVIEWS.map(r => `<li><a href="${r.base}report.html">
+      <b>${r.scores?.overall ?? "—"}</b><span><span class="rt" style="font-weight:700">${esc(r.title)}</span><br><span class="muted" style="font-size:13px">${esc(r.date)} · ${plural((r.flow || []).length, "екран", "екрани", "екранів")} · ${plural((r.findings || []).length, "знахідка", "знахідки", "знахідок")}</span></span>
+      <span class="muted" style="font-size:13px">${r.rating ? "оцінка " + r.rating.score + "/5" : "без оцінки"}</span></a></li>`).join("")}</ul>`
+    : `<div class="empty-state"><h2>Ще жодного ревʼю</h2><p class="muted">Попроси Claude в цьому репозиторії «зроби ревʼю <URL>» — скіл design-review збере звіт сюди.</p></div>`}`;
+}
+
+function pageMissing() {
+  return `<div class="empty-state"><h2>Сторінку не знайдено</h2><p><a href="#/">На головну →</a></p></div>`;
+}
+
+/* ── Роутер ─────────────────────────── */
+let lastRoute = null;
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  const [kind, a, b] = h.split("/");
+  if (kind !== "search" && $("#q").value) $("#q").value = "";
+  const q = $("#q").value.trim();
+  let html, key = h;
+  if (q && kind === "search") html = pageSearch(q);
+  else if (!kind) { html = pageHome(); key = ""; }
+  else if (kind === "t") { if (lastRoute?.split("/")[1] !== a) { state.level = "all"; state.status = "all"; } html = pageTopic(a, b); key = "t/" + a; }
+  else if (kind === "inbox") { html = pageInbox(a); key = "inbox"; }
+  else if (kind === "d") { html = pageDoc(a); key = "d/" + a; }
+  else if (kind === "reviews") { html = pageReviews(); key = "reviews"; }
+  else if (kind === "search") { location.hash = "#/"; return; }
+  else html = pageMissing();
+  const sameTopic = lastRoute && lastRoute.split("/").slice(0, 2).join("/") === h.split("/").slice(0, 2).join("/");
+  $("#main").innerHTML = `<div class="page${key === "" && kind !== "search" ? " home" : ""}">${html}</div>`;
+  renderSidebar(key);
+  document.title = (key ? ($("#main h1")?.textContent || "").trim() + " · " : "") + "Frontender Man";
+  document.body.classList.remove("nav-open"); $("#menuBtn").setAttribute("aria-expanded", "false");
+  if (b && kind === "t") document.getElementById(b)?.scrollIntoView({ block: "start" });
+  else if (!sameTopic && kind !== "search") window.scrollTo(0, 0);
+  lastRoute = h;
+}
+
+/* ── Події ──────────────────────────── */
+$("#main").addEventListener("click", e => {
+  const eb = e.target.closest(".entry > button");
+  if (eb) {
+    const id = eb.dataset.id, open = eb.getAttribute("aria-expanded") !== "true";
+    open ? state.open.add(id) : state.open.delete(id);
+    eb.setAttribute("aria-expanded", open);
+    const body = document.getElementById("b-" + id);
+    if (open && !body.innerHTML) body.innerHTML = entryBody(ENTRIES.find(x => x.id === id));
+    body.hidden = !open;
+    return;
+  }
+  const f = e.target.closest("[data-f]");
+  if (f) { state[f.dataset.f] = f.dataset.v; route(); return; }
+  if (e.target.closest("[data-reset]")) { state.level = state.status = "all"; route(); return; }
+  if (e.target.closest("[data-toggle-all]")) {
+    const ids = [...document.querySelectorAll(".entry > button")].map(b => b.dataset.id);
+    const allOpen = ids.every(id => state.open.has(id));
+    ids.forEach(id => allOpen ? state.open.delete(id) : state.open.add(id));
+    route(); return;
+  }
+  const c = e.target.closest("[data-copy]");
+  if (c) {
+    const url = location.href.split("#")[0] + "#/t/" + c.dataset.copy;
+    navigator.clipboard?.writeText(url).then(() => { c.textContent = "Скопійовано ✓"; setTimeout(() => c.textContent = "Скопіювати посилання", 1600); });
+  }
+});
+
+let prevHash = "#/";
+$("#q").addEventListener("input", e => {
+  const q = e.target.value.trim();
+  if (q) { if (!location.hash.startsWith("#/search")) prevHash = location.hash || "#/"; history.replaceState(null, "", "#/search"); route(); }
+  else { location.hash = prevHash; }
+});
+document.addEventListener("keydown", e => {
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (e.key === "/" && !typing) { e.preventDefault(); $("#q").focus(); $("#q").select(); }
+  if (e.key === "Escape") {
+    if (document.body.classList.contains("nav-open")) { toggleNav(false); $("#menuBtn").focus(); }
+    else if (document.activeElement === $("#q")) { $("#q").value = ""; $("#q").blur(); location.hash = prevHash; }
+  }
+});
+
+function toggleNav(force) {
+  const open = force ?? !document.body.classList.contains("nav-open");
+  document.body.classList.toggle("nav-open", open);
+  $("#menuBtn").setAttribute("aria-expanded", open);
+  if (open) $("#sidebar a[aria-current]")?.focus();
+}
+$("#menuBtn").addEventListener("click", () => toggleNav());
+$("#scrim").addEventListener("click", () => toggleNav(false));
+
+/* Тема: системна за замовчуванням, вибір запам'ятовується */
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const saved = store.get("dm-theme");
+if (saved) document.documentElement.dataset.theme = saved;
+$("#themeBtn").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme
+    ? document.documentElement.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  store.set("dm-theme", document.documentElement.dataset.theme);
+});
+
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
