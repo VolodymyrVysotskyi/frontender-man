@@ -22,7 +22,7 @@
 - Референси (`knowledge/references/`, шаблон `templates/reference.md`) — категорія «натхнення», без рівня A/B/C і поза principles. Джерела: живі сайти-нагороди (Awwwards та подібні), вітрини анімацій, демо бібліотек анімації (GSAP, Motion), GitHub-репозиторії (open-source UI, дизайн-системи, awesome-списки). Беремо підхід і посилання, код не копіюємо. Кожен референс має примітки про `prefers-reduced-motion` і продуктивність (mobile). Немає URL — немає запису.
 - Розподіл з designer-man за змістом: реалізація, код, GSAP/WebGL/шейдери, CSS-техніки, продуктивність, туторіали — сюди; рішення, композиція, кейси, процес — у `designer-man/knowledge/references/`. Один матеріал може йти обом із перехресним посиланням. Нові джерела: Codrops, Shopify Design, Mindsparkle Mag.
 - Референси добираємо зі стилем власника: спокійно, технічно, стримана майже монохромна палітра, каркасна 3D-графіка й тактильний рух; не брутально, не строкато, не шаблонно. Повний фільтр — `designer-man/knowledge/references/README.md` (джерело — `portfolio/DESIGN.md`).
-- Тема frontend-review (перевірки для ревʼю) ще не створена; коли буде — нові перевірки спершу йдуть у `knowledge/checks/candidates.md`.
+- Тема frontend-review (перевірки для ревʼю коду) створена 2026-11-13: нові перевірки спершу йдуть у `knowledge/checks/candidates.md`; скіл `review-interface` поки ходить по ньому. Рух перевіряє `review-motion`.
 
 ## Теми (principles/)
 **Фундамент:** browser-model, css-cascade, js-runtime
@@ -36,3 +36,4 @@
 
 ## Вʼювер
 Після будь-якої зміни в `knowledge/`, `README.md` або `ROADMAP.md` — `python3 viewer/build.py` і закомітити `viewer/index.html` разом зі змінами. Формат записів (`### Назва`, `**id:**`, `**рівень:**`, `**статус:**`, `**Правило.**`, `**Перевірка.**`) — це контракт парсера, не ламати.
+- Вʼювер — спільне ядро менів (designer-man, frontender-man, career-man); формат і правила — `viewer/FORMAT.md`. Ядро (`viewer/build.py`, `viewer/template.html`, `viewer/FORMAT.md`, `viewer/sync.py`, `.githooks/pre-commit`) правиться лише в designer-man, далі `python3 viewer/sync.py`; тут змінюємо тільки `viewer/config.json`. Pre-commit хук (`git config core.hooksPath .githooks`) не пропускає ядро, що розійшлося з еталоном.

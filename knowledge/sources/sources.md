@@ -14,6 +14,15 @@
 | Awwwards (awwwards.com) та подібні вітрини нагород | галерея сайтів | натхнення (без рівня) | референси: анімації, переходи, композиція. Не доказ; код не копіюємо |
 | GitHub-репозиторії (github.com): open-source UI-бібліотеки, дизайн-системи, awesome-списки, демо анімацій | код і документація | натхнення (без рівня); як доказ — лише разом з MDN/специфікацією | підходи до реалізації, структура компонентів, ефекти. Беремо підхід і посилання, код не копіюємо; ліцензію не порушуємо |
 | Демо бібліотек анімації (GSAP, Motion та подібні) | документація бібліотек | натхнення (без рівня) | техніки хореографії, переходи; перевіряти вплив на продуктивність і `prefers-reduced-motion` |
+| emilkowalski/skills (github.com/emilkowalski/skills) | скіли для агентів, MIT, © 2026 Emil Kowalski | C | рух і реалізація: криві, тривалості, пружини, жести, хореографія, продуктивність анімацій, mobile-native. Автор — Linear, Vercel, Sonner, Vaul. Практика одного автора: у principles лише після підтвердження HIG/Material/MDN/WCAG. Адаптуємо з атрибуцією MIT. Дайджест стежить за комітами (останній імпорт — f7ce8c0, 2026-11-12) |
+| Vercel Web Interface Guidelines (github.com/vercel-labs/web-interface-guidelines) | гайдлайн реалізації, MIT | C | форми, навігація, touch, доступність, контент, продуктивність. Основа скіла review-interface і knowledge/checks/candidates.md. У principles — лише після підтвердження MDN/WCAG. Дайджест стежить за змінами AGENTS.md |
+| vercel-labs/agent-skills (github.com/vercel-labs/agent-skills) | скіли для агентів, MIT | C | react-view-transitions (доповнення ma-002), react-best-practices |
+| mblode/agent-skills (github.com/mblode/agent-skills) | скіли для агентів, MIT, © 2026 Matthew Blode | C | ui-animation: правила руху, криві; скрипти зняття кривої з відео (agent/tools/motion-capture) |
+| MengTo/Skills (github.com/MengTo/Skills) | скіли веб-дизайну, MIT, © 2026 Meng To | натхнення (без рівня) | техніки для references/ (WebGL, scroll reveal, blur); фільтр стилю власника обовʼязковий, більшість скілів строкаті |
+| Rauno Freiberg — interfaces (github.com/raunofreiberg/interfaces) | гайдлайн, 2023, файлу ліцензії немає | C | першоджерело Vercel guidelines; лише посилання, без перекладу |
+| aiforui.dev/skills | сайт-вітрина тих самих скілів | C | анонси нових скілів і змін; первинне джерело — репозиторій |
+| Apple Human Interface Guidelines (developer.apple.com/design/human-interface-guidelines) | гайдлайн платформи | B | рух, жести, доступність руху. Сторінки рендеряться JS: відкривати у вбудованому браузері |
+| Material Design 3 (m3.material.io) | дизайн-система Google | B | easing і тривалості переходів, motion. Сторінки рендеряться JS: відкривати у вбудованому браузері |
 | TanStack Query (tanstack.com/query) | документація бібліотеки | B | стан, кеш, серверні дані |
 | Codrops (tympanus.net/codrops) | туторіали, демо, кейси, добірка сайтів | натхнення (без рівня) | реалізація ефектів (GSAP, WebGL, шейдери, CSS), розбір кейсів. Дизайнерську частину (кейси, інтервʼю) бере designer-man. Автозавантаження дає 403, відкривати у вбудованому браузері; код не копіюємо, перевіряти ліцензію демо |
 

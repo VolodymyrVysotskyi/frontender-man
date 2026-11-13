@@ -1,0 +1,18 @@
+.toast {
+  position: fixed;
+  bottom: 16px;
+  transition: all 400ms ease-in;
+}
+.toast[data-state="open"] {
+  animation: toast-in 400ms ease-in;
+}
+@keyframes toast-in {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.toast-close:hover {
+  transform: scale(1.1);
+}
+.toast-list {
+  transition: height 300ms ease;
+}

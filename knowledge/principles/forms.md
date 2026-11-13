@@ -58,3 +58,22 @@ _Курована база. Формат — templates/principle.md. Лише р
 **Платформи.** Mobile web: `inputmode="numeric"` або `type="tel"` відкриває потрібну клавіатуру; не ламай її неправильним `type`.
 
 **Як перевірити.** Поле телефону на мобільному відкриває цифрову клавіатуру, а відправка без сервера-перевірки неможлива через зламаний запит (тест з вимкненим JS).
+
+### Поля з даними користувача мають autocomplete і змістовний name
+
+- **id:** fm-004
+- **рівень:** B
+- **статус:** active
+- **додано / перевірено:** 2026-11-13 / 2026-11-13
+- **звірено:** так
+- **джерела:** [WCAG 2.2 — 1.3.5 Identify Input Purpose (AA)](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html), [MDN — autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete), [MDN — inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode)
+
+**Правило.** Кожне поле з даними про людину (імʼя, email, телефон, адреса, пароль, одноразовий код) має валідний токен `autocomplete` (`email`, `tel`, `one-time-code`, `new-password`) і змістовний `name`. Клавіатуру на телефоні підказуй через `inputmode` (`numeric`, `decimal`, `tel`, `email`, `url`, `search`), а не через неправильний `type`.
+
+**Чому.** WCAG 1.3.5 (рівень AA) вимагає, щоб призначення таких полів визначалося програмно; MDN прямо каже, що валідні токени `autocomplete` задовольняють цей критерій. Так працюють автозаповнення браузера, менеджери паролів і вставка коду з SMS. `inputmode` дає браузеру показати потрібну віртуальну клавіатуру (Baseline Widely available з грудня 2021).
+
+**Коли не застосовувати.** Поля, що не стосуються самої людини (пошук по каталогу, коментар), токена не потребують. `autocomplete="off"` не вимикає менеджери паролів і не є способом захисту.
+
+**Платформи.** Mobile web: `autocomplete="one-time-code"` дає підказку коду з SMS на iOS і Android. Дизайн-аспект — mobile-006, mobile-009 у designer-man. Нативна валідація — fm-003.
+
+**Як перевірити.** Для кожного `<input>` з даними людини є `autocomplete` з валідним токеном і `name`; числові поля мають `inputmode`. `bash agent/skills/review-interface/scan.sh` показує поля без `autocomplete`.

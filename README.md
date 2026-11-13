@@ -21,9 +21,10 @@ knowledge/
   inbox/        сирі щоденні дайджести (нічого не видаляємо)
   principles/   курована база: одна тема — один файл
   references/   референси «натхнення» (сайти з анімаціями), без рівня A/B/C
+  checks/       перевірки для ревʼю коду (тема frontend-review): спершу candidates.md
   sources/      перелік джерел і їх рівень довіри
 viewer/         HTML-вʼювер бази (build.py → index.html)
-agent/          майбутній агент: промпт, скіли, евали
+agent/          агент: скіли (review-motion, review-interface), tools/, евали
 templates/      шаблони записів
 ROADMAP.md      план робіт
 ```
