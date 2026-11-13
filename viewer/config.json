@@ -1,0 +1,89 @@
+{
+  "name": "Frontender Man",
+  "tagline": "база знань з фронтенду",
+  "theme_key": "dm-theme",
+  "search_placeholder": "Пошук: практика, перевірка, id…",
+  "search_example": "ma-008",
+  "levels": {
+    "A": "Дослідження / дані",
+    "B": "Консенсус індустрії",
+    "C": "Думка / тренд"
+  },
+  "practice_kinds": [
+    "foundation",
+    "topic"
+  ],
+  "sections": [
+    {
+      "kind": "foundation",
+      "label": "Фундамент",
+      "dir": "principles",
+      "slugs": [
+        "browser-model",
+        "css-cascade",
+        "js-runtime"
+      ],
+      "home": {
+        "text": "@list"
+      }
+    },
+    {
+      "kind": "topic",
+      "label": "Теми",
+      "dir": "principles",
+      "exclude": [
+        "browser-model",
+        "css-cascade",
+        "js-runtime"
+      ],
+      "home": {
+        "text": "@fill"
+      }
+    },
+    {
+      "kind": "checks",
+      "label": "Перевірки",
+      "dir": "checks"
+    },
+    {
+      "kind": "references",
+      "label": "Референси",
+      "dir": "references"
+    }
+  ],
+  "inbox": {
+    "summary_heading": "Головне за день",
+    "empty": "Рутина «Frontender Man — щоденний дайджест» запускається щодня близько 9:00."
+  },
+  "texts": {
+    "topic_empty": "Практики з'являться тут після щотижневої курації: рутина збирає знахідки в Inbox, а в неділю переносить підтверджені (рівні A і B) у цю тему."
+  },
+  "docs": [
+    {
+      "path": "knowledge/sources/sources.md",
+      "slug": "sources",
+      "title": "Джерела"
+    },
+    {
+      "path": "agent/README.md",
+      "slug": "agent",
+      "title": "Агент і скіли"
+    },
+    {
+      "path": "knowledge/CURATION_LOG.md",
+      "slug": "curation",
+      "title": "Журнал курації"
+    },
+    {
+      "path": "ROADMAP.md",
+      "slug": "roadmap",
+      "title": "Roadmap"
+    },
+    {
+      "path": "README.md",
+      "slug": "about",
+      "title": "Про проєкт"
+    }
+  ],
+  "core_master": "../designer-man"
+}

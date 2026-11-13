@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frontender Man</title>
+<title>__NAME__</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..900;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <style>
+/* Спільне ядро вʼювера менів: правити лише в designer-man, далі viewer/sync.py. Формат — viewer/FORMAT.md */
 /* Токени — з палітр snow / harbour портфоліо volodya-portfolio.vercel.app */
 :root {
   --ground: #F1F0F4; --surface: #E3E1E9; --line: #D3D0DC;
@@ -16,7 +17,8 @@
   --s1: #BDBCC8; --s2: #CFCED5; --s3: #DEDDE2; --s4: #E9E8EC;
   --mark: #1C1C2018;
   --pad: max(16px, 3vw);
-  --ease: cubic-bezier(.7, 0, .2, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --sidebar: 272px;
   color-scheme: light;
 }
@@ -45,10 +47,11 @@ body {
   font-feature-settings: "tnum" 0;
 }
 a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
+a, button { touch-action: manipulation; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip:focus { position: fixed; top: 8px; left: 8px; z-index: 50; width: auto; height: auto; clip: auto; padding: 10px 14px; background: var(--ink); color: var(--on-ink); }
 .label { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .muted { color: var(--text2); }
 
@@ -81,7 +84,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ── Layout ───────────────────────────── */
 .app { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: calc(100vh - 56px); }
 .sb {
-  position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto;
+  position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto; overscroll-behavior: contain;
   border-right: 1px solid var(--line); padding: 24px 0 32px;
   display: flex; flex-direction: column; gap: 24px;
 }
@@ -91,7 +94,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   display: flex; align-items: baseline; gap: 8px; padding: 6px 24px; min-height: 36px;
   text-decoration: none; font-size: 14px; font-weight: 500; border-left: 3px solid transparent;
 }
-.sb a:hover { background: var(--surface); }
 .sb a[aria-current="page"] { border-left-color: var(--text); background: var(--surface); font-weight: 700; }
 .sb a .n { margin-left: auto; font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; }
 .sb a.empty { color: var(--text2); }
@@ -100,6 +102,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .scrim { display: none; }
 
 main { min-width: 0; }
+main:focus { outline: none; }
 .page { padding: 32px var(--pad) 96px; max-width: 920px; }
 .measure { max-width: 68ch; }
 
@@ -118,11 +121,11 @@ main { min-width: 0; }
 .md li::marker { color: var(--text2); }
 .md strong { font-weight: 700; }
 .md hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
-.md code { font: 500 .9em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface); padding: 1px 5px; }
-.md pre { background: var(--surface); padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
-.md pre code { background: none; padding: 0; }
+.md code { font: 500 .9em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface); padding: 1px 5px; overflow-wrap: anywhere; }
+.md pre { background: var(--surface); padding: 16px; overflow-x: auto; overscroll-behavior-x: contain; font-size: 13px; line-height: 1.5; }
+.md pre code { background: none; padding: 0; overflow-wrap: normal; }
 .md blockquote { margin: 0 0 14px; padding: 4px 0 4px 16px; border-left: 3px solid var(--line); color: var(--text2); }
-.tbl { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--line); }
+.tbl { overflow-x: auto; overscroll-behavior-x: contain; margin: 0 0 20px; border: 1px solid var(--line); }
 .md table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
 .md th { text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); background: var(--surface); }
 .md th, .md td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -132,13 +135,12 @@ main { min-width: 0; }
 .page.home { max-width: none; padding-top: 0; padding-left: 0; padding-right: 0; }
 .home-in { padding: 0 var(--pad); max-width: 920px; }
 .stripes { margin: 0; }
-.stripe { display: block; padding: 28px var(--pad) 32px; text-decoration: none; transition: padding .5s var(--ease); }
-.stripe:nth-child(1) { background: var(--s1); }
-.stripe:nth-child(2) { background: var(--s2); }
-.stripe:nth-child(3) { background: var(--s3); }
-.stripe:nth-child(4) { background: var(--s4); }
+.stripe { display: block; padding: 28px var(--pad) 32px; text-decoration: none; }
+.stripe:nth-child(4n+1) { background: var(--s1); }
+.stripe:nth-child(4n+2) { background: var(--s2); }
+.stripe:nth-child(4n+3) { background: var(--s3); }
+.stripe:nth-child(4n+4) { background: var(--s4); }
 .stripe .display { font-size: clamp(40px, 7vw, 88px); }
-.stripe:hover .display { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; }
 .stripe p { margin: 12px 0 0; font-size: 15px; font-weight: 600; max-width: 60ch; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); margin: 32px 0 40px; }
 .stat { padding: 16px; border-right: 1px solid var(--line); }
@@ -155,7 +157,7 @@ main { min-width: 0; }
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
   padding: 12px 0; margin-top: 24px; border-bottom: 1px solid var(--line);
 }
-.seg { display: inline-flex; border: 1px solid var(--line); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); }
 .seg button { height: 32px; padding: 0 12px; font-size: 13px; font-weight: 600; border-right: 1px solid var(--line); }
 .seg button:last-child { border-right: 0; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
@@ -169,13 +171,12 @@ main { min-width: 0; }
   width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px;
   padding: 16px 0; align-items: start;
 }
-.entry > button:hover .e-title { text-decoration: underline; text-underline-offset: 4px; }
-.e-title { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
+.e-title { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; overflow-wrap: anywhere; }
 .e-sum { grid-column: 1; font-size: 15px; color: var(--text2); line-height: 1.5; }
 .e-meta { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 8px; }
 .e-id { font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.chev { width: 10px; height: 10px; border-right: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); transform: rotate(45deg) translate(-2px, -2px); transition: transform .3s var(--ease); margin-left: 4px; }
-.entry > button[aria-expanded="true"] .chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.chev { width: 10px; height: 10px; border-right: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); transform: rotate(45deg) translate(-2px, -2px); transition: transform 200ms var(--ease-move); margin-left: 4px; }
+[aria-expanded="true"] > .e-meta .chev { transform: rotate(-135deg) translate(-2px, -2px); }
 .e-body { padding: 0 0 24px; }
 .e-body[hidden] { display: none; }
 .e-facts { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--text2); margin-bottom: 16px; padding: 10px 12px; background: var(--surface); }
@@ -184,7 +185,7 @@ main { min-width: 0; }
 .e-body .md > ul > li { margin: 0 0 10px; }
 .check { border-left: 3px solid var(--text); padding: 10px 14px; background: var(--surface); margin: 8px 0 0; }
 .check-l { display: block; margin-bottom: 4px; }
-.e-actions { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; }
+.e-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 13px; }
 
 /* Рівень доказовості: літера + форма, не лише колір (WCAG 1.4.1) */
 .lvl { width: 24px; height: 24px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; }
@@ -192,6 +193,7 @@ main { min-width: 0; }
 .lvl-B { border: 1.5px solid var(--text); }
 .lvl-C { border: 1.5px dashed var(--text2); color: var(--text2); }
 .st { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 6px; border: 1px solid var(--line); color: var(--text2); white-space: nowrap; }
+.st-strong { color: var(--text); border-color: var(--text); }
 .st-deprecated { text-decoration: line-through; }
 
 mark { background: var(--mark); color: inherit; box-shadow: 0 0 0 2px var(--mark); }
@@ -200,29 +202,8 @@ mark { background: var(--mark); color: inherit; box-shadow: 0 0 0 2px var(--mark
 .results-h { font-size: 13px; color: var(--text2); margin: 32px 0 0; }
 .inbox-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); }
 .inbox-list a { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 600; }
-.inbox-list a:hover { text-decoration: underline; }
 .foot { margin-top: 64px; font-size: 13px; color: var(--text2); }
 
-/* ── Mobile ───────────────────────────── */
-@media (max-width: 860px) {
-  .menu-btn { display: inline-flex; align-items: center; }
-  .app { grid-template-columns: minmax(0, 1fr); }
-  .sb {
-    position: fixed; top: 56px; left: 0; bottom: 0; width: min(320px, 86vw); height: auto; z-index: 30;
-    background: var(--ground); transform: translateX(-100%); transition: transform .35s var(--ease);
-  }
-  body.nav-open .sb { transform: none; }
-  body.nav-open .scrim { display: block; position: fixed; inset: 56px 0 0; background: #0006; z-index: 25; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat:nth-child(2) { border-right: 0; }
-  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .search kbd { display: none; }
-  .search input { padding-right: 14px; }
-}
-@media (max-width: 520px) {
-  .hd .nm { display: none; }
-  .linkbtn { margin-left: 0; }
-}
 /* ── Reviews list ──────────────────── */
 .sev { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px; white-space: nowrap; }
 .sev-critical { background: #C8232A; color: #fff; }
@@ -231,40 +212,107 @@ mark { background: var(--mark); color: inherit; box-shadow: 0 0 0 2px var(--mark
 .sev-polish { color: var(--text2); padding-left: 0; padding-right: 0; }
 .rev-list { list-style: none; margin: 24px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .rev-list a { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-.rev-list a:hover .rt { text-decoration: underline; }
 .rev-list b { font-size: 32px; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ── Hover лише для точного вказівника: на сенсорі hover «залипає» після дотику ── */
+@media (hover: hover) and (pointer: fine) {
+  a:hover { text-decoration-thickness: 2px; }
+  .sb a:hover { background: var(--surface); }
+  .stripe:hover .display { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; }
+  .entry > button:hover .e-title { text-decoration: underline; text-underline-offset: 4px; }
+  .inbox-list a:hover { text-decoration: underline; }
+  .rev-list a:hover .rt { text-decoration: underline; }
+}
+
+/* ── Сенсорні екрани: цілі 44px і шрифт полів 16px (iOS не збільшує сторінку) ── */
+@media (pointer: coarse) {
+  .menu-btn, .theme { min-height: 44px; min-width: 44px; }
+  .sb a { min-height: 44px; align-items: center; }
+  .seg button { height: 44px; }
+  .linkbtn { min-height: 44px; }
+  input, select, textarea, .search input { font-size: 16px; }
+  .search input { height: 44px; }
+}
+
+/* ── Mobile ───────────────────────────── */
+@media (max-width: 860px) {
+  .menu-btn { display: inline-flex; align-items: center; }
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sb {
+    position: fixed; top: 56px; left: 0; bottom: 0; width: min(320px, 86vw); height: auto; z-index: 30;
+    background: var(--ground); transform: translateX(-100%); visibility: hidden;
+    transition: transform 300ms var(--ease-drawer), visibility 0s linear 300ms;
+  }
+  body.nav-open { overflow: hidden; }
+  body.nav-open .sb { transform: none; visibility: visible; transition: transform 300ms var(--ease-drawer), visibility 0s; }
+  .scrim {
+    display: block; position: fixed; inset: 56px 0 0; background: #0006; z-index: 25;
+    opacity: 0; visibility: hidden; transition: opacity 300ms var(--ease-drawer), visibility 0s linear 300ms;
+  }
+  body.nav-open .scrim { opacity: 1; visibility: visible; transition: opacity 300ms var(--ease-drawer), visibility 0s; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .search kbd { display: none; }
+  .search input { padding-right: 14px; }
+}
+@media (max-width: 600px) {
+  /* Позначки (поріг, серйозність, рівень) — під заголовком, щоб не стискати його */
+  .entry > button { grid-template-columns: minmax(0, 1fr); }
+  .e-meta { grid-column: 1; grid-row: auto; flex-wrap: wrap; margin-top: 6px; }
+  .rev-list a { grid-template-columns: 56px minmax(0, 1fr); }
+  .rev-list a > :last-child { grid-column: 2; }
+}
+@media (max-width: 520px) {
+  .hd .nm { display: none; }
+  .linkbtn { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; } }
+
+/* ── Розширення бази (viewer/extension.html) ── */
+/*__EXT_CSS__*/
 </style>
 </head>
 <body>
-<a class="sr" href="#main">До змісту</a>
+<a class="sr skip" href="#main">До змісту</a>
 <header class="hd">
   <button class="menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false">Зміст</button>
-  <a class="nm label" href="#/">Frontender Man</a>
+  <a class="nm label" href="#/" translate="no">__NAME__</a>
   <div class="search" role="search">
     <label class="sr" for="q">Пошук по базі</label>
-    <input id="q" type="search" placeholder="Пошук: закон, принцип, id…" autocomplete="off">
+    <input id="q" type="search" placeholder="Пошук: тема, практика, id…" autocomplete="off" spellcheck="false">
     <kbd aria-hidden="true">/</kbd>
   </div>
-  <button class="theme" id="themeBtn" aria-label="Перемкнути тему"><span></span></button>
+  <button class="theme" id="themeBtn" aria-label="Перемкнути тему"><span aria-hidden="true"></span></button>
 </header>
 <div class="app">
   <nav class="sb" id="sidebar" aria-label="Розділи бази"></nav>
-  <div class="scrim" id="scrim"></div>
+  <div class="scrim" id="scrim" aria-hidden="true"></div>
   <main id="main" tabindex="-1"></main>
 </div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
 
 <script>
 const DATA = /*__DATA__*/null;
+const C = DATA.config;
+const NAME = C.name;
 
-const LEVEL = { A: "Дослідження / дані", B: "Консенсус індустрії", C: "Думка / тренд" };
+const LEVEL = C.levels || { A: "Дослідження / дані", B: "Консенсус індустрії", C: "Думка / тренд" };
 const STATUS = { active: "активна", watch: "спостерігаємо", deprecated: "застаріла" };
+const SEV = { critical: "критично", major: "суттєво", minor: "дрібно", polish: "шліфування" };
+const NOUN = { checks: ["перевірка", "перевірки", "перевірок"], references: ["референс", "референси", "референсів"] };
+const noun = (kind, n) => plural(n, ...(NOUN[kind] || ["практика", "практики", "практик"]));
+const KIND_TIP = { "поріг": "Поріг: свідомо порушити не можна, провал — Block", "ремесло": "Ремесло: окремий бал якості виконання" };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const plural = (n, one, few, many) => {
   const m10 = n % 10, m100 = n % 100;
   return n + " " + (m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many);
 };
+const announce = msg => { const l = $("#live"); l.textContent = ""; setTimeout(() => { l.textContent = msg; }, 50); };
+
+/* Розширення реєструють тут свої сторінки, пункти меню і смуги головної */
+const EXT = { routes: {}, nav: [], stripes: [] };
 
 /* ── Markdown ───────────────────────── */
 function md(src) {
@@ -274,6 +322,7 @@ function md(src) {
   t.innerHTML = html;
   t.querySelectorAll("a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
   t.querySelectorAll("table").forEach(tb => { const w = document.createElement("div"); w.className = "tbl"; tb.replaceWith(w); w.append(tb); });
+  t.querySelectorAll("code").forEach(c => c.setAttribute("translate", "no"));
   return t.innerHTML;
 }
 function mdInline(src) {
@@ -281,59 +330,69 @@ function mdInline(src) {
 }
 
 /* ── Індекс ─────────────────────────── */
+const SECTIONS = C.sections || [];
+const sectionOf = kind => SECTIONS.find(s => s.kind === kind);
 const ENTRIES = DATA.topics.flatMap(t => t.entries.map(e => ({ ...e, topic: t })));
 const topicBySlug = Object.fromEntries(DATA.topics.map(t => [t.slug, t]));
-const PRACTICES = ENTRIES.filter(e => e.topic.kind !== "checks");
+const PRACTICE_KINDS = C.practice_kinds || ["foundation", "topic"];
+const PRACTICES = ENTRIES.filter(e => PRACTICE_KINDS.includes(e.topic.kind));
 const levelCount = l => PRACTICES.filter(e => e.level === l).length;
 const REVIEWS = DATA.reviews || [];
-const entryLink = id => { const e = ENTRIES.find(x => x.id === id); return e ? `<a href="#/t/${e.topic.slug}/${id}">${esc(id)}</a>` : esc(id); };
-const SEV = { critical: "критично", major: "суттєво", minor: "дрібно", polish: "шліфування" };
+const showReviews = sec => sec?.reviews && !DATA.public;
 
 /* ── Сайдбар ───────────────────────── */
-function renderSidebar(current) {
-  const link = (href, label, n, key) => {
+function navLink(current) {
+  return (href, label, n, key) => {
     const empty = n === 0;
     return `<li><a href="${href}" class="${empty ? "empty" : ""}" ${current === key ? 'aria-current="page"' : ""}>
       <span>${esc(label)}</span>${n != null ? `<span class="n">${empty ? "—" : n}</span>` : ""}</a></li>`;
   };
+}
+function renderSidebar(current) {
+  const link = navLink(current);
   const tl = kind => DATA.topics.filter(t => t.kind === kind)
     .map(t => link(`#/t/${t.slug}`, t.title, t.entries.length || (t.intro_md.length > 200 ? null : 0), "t/" + t.slug)).join("");
+  const groups = SECTIONS.map(s => {
+    const items = (showReviews(s) ? link("#/reviews", "Усі ревʼю", REVIEWS.length, "reviews") : "") + tl(s.kind);
+    return items ? `<div><h2 class="label">${esc(showReviews(s) ? "Ревʼю" : s.label)}</h2><ul>${items}</ul></div>` : "";
+  }).join("");
   $("#sidebar").innerHTML = `
     <div><h2 class="label">Огляд</h2><ul>${link("#/", "Головна", null, "")}</ul></div>
-    <div><h2 class="label">Фундамент</h2><ul>${tl("foundation")}</ul></div>
-    <div><h2 class="label">Теми</h2><ul>${tl("topic")}</ul></div>
-    <div><h2 class="label">${DATA.public ? "Перевірки" : "Ревʼю"}</h2><ul>${DATA.public ? "" : link("#/reviews", "Усі ревʼю", REVIEWS.length, "reviews")}${tl("checks")}</ul></div>
-    <div><h2 class="label">Щоденник</h2><ul>${link("#/inbox", "Inbox", DATA.inbox.length, "inbox")}</ul></div>
+    ${groups}
+    <div><h2 class="label">Щоденник</h2><ul>${link("#/inbox", "Inbox", DATA.inbox.length, "inbox")}${EXT.nav.map(f => f(link)).join("")}</ul></div>
     <div><h2 class="label">Проєкт</h2><ul>${DATA.docs.map(d => link(`#/d/${d.slug}`, d.title, null, "d/" + d.slug)).join("")}</ul></div>
     <div class="legend" aria-label="Рівні доказовості">
-      ${["A", "B", "C"].map(l => `<div><span class="lvl lvl-${l}" aria-hidden="true">${l}</span>${LEVEL[l]}</div>`).join("")}
+      ${["A", "B", "C"].map(l => `<div><span class="lvl lvl-${l}" aria-hidden="true">${l}</span>${esc(LEVEL[l])}</div>`).join("")}
     </div>`;
 }
 
 /* ── Сторінки ───────────────────────── */
 function pageHome() {
-  const found = DATA.topics.filter(t => t.kind === "foundation");
-  const filled = DATA.topics.filter(t => t.kind === "topic" && t.entries.length);
-  const empty = DATA.topics.filter(t => t.kind === "topic" && !t.entries.length);
   const last = DATA.inbox[0];
-  const links = ts => ts.map(t => `<a href="#/t/${t.slug}">${esc(t.title)}</a>`).join(" · ");
+  const stripe = (href, title, text) => `<a class="stripe" href="${href}"><div class="display">${esc(title)}</div><p>${text}</p></a>`;
+  const sectionStripes = SECTIONS.filter(s => s.home).map(s => {
+    const ts = DATA.topics.filter(t => t.kind === s.kind);
+    if (!ts.length) return "";
+    const filled = ts.filter(t => t.entries.length), empty = ts.filter(t => !t.entries.length);
+    const text = s.home.text === "@list" ? ts.map(t => `${esc(t.title)} (${t.entries.length || "огляд"})`).join(" · ")
+      : s.home.text === "@fill" ? `${filled.length ? `${filled.length} заповнено, ` : ""}${empty.length} ${esc(s.home.pending || "чекають на курацію")}`
+      : esc(s.home.text || "");
+    return stripe(`#/t/${(filled[0] || ts[0]).slug}`, s.home.title || s.label, text);
+  }).join("");
+  const inboxText = last ? `Останній дайджест: ${esc(last.title || last.date)}` : esc(C.inbox?.home_empty || "Перший дайджест з'явиться після запуску рутини");
   return `
-    <h1 class="sr">Frontender Man — база знань з фронтенду</h1>
+    <h1 class="sr">${esc(NAME)} — ${esc(C.tagline || "база знань")}</h1>
     <div class="stripes">
-      <a class="stripe" href="#/t/${found[0]?.slug}"><div class="display">Фундамент</div>
-        <p>${found.map(t => `${esc(t.title)} (${t.entries.length || "огляд"})`).join(" · ")}</p></a>
-      <a class="stripe" href="#/t/${(filled[0] || empty[0])?.slug}"><div class="display">Теми</div>
-        <p>${filled.length ? `${filled.length} заповнено, ` : ""}${empty.length} чекають на курацію</p></a>
-      <a class="stripe" href="#/inbox"><div class="display">Inbox</div>
-        <p>${last ? `Останній дайджест: ${last.date}` : "Перший дайджест з'явиться після запуску рутини"}</p></a>
-      <a class="stripe" href="#/d/sources"><div class="display">Джерела</div>
-        <p>Кому довіряємо і чому</p></a>
+      ${sectionStripes}
+      ${stripe("#/inbox", "Inbox", inboxText)}
+      ${DATA.docs.some(d => d.slug === "sources") ? stripe("#/d/sources", "Джерела", "Кому довіряємо і чому") : ""}
+      ${EXT.stripes.map(f => f(stripe)).join("")}
     </div>
     <div class="home-in"><div class="stats" role="list">
       <div class="stat" role="listitem"><b>${PRACTICES.length}</b><span>практик у базі</span></div>
-      ${["A", "B", "C"].map(l => `<div class="stat" role="listitem"><b>${levelCount(l)}</b><span>рівень ${l} — ${LEVEL[l].toLowerCase()}</span></div>`).join("")}
+      ${["A", "B", "C"].map(l => `<div class="stat" role="listitem"><b>${levelCount(l)}</b><span>рівень ${l} — ${esc(LEVEL[l].toLowerCase())}</span></div>`).join("")}
     </div>
-    <p class="foot">Зібрано ${esc(DATA.built)} · оновлюється командою <code>python3 viewer/build.py</code></p></div>`;
+    <p class="foot">Зібрано ${esc(DATA.built)} · оновлюється командою <code translate="no">python3 viewer/build.py</code></p></div>`;
 }
 
 const state = { level: "all", status: "all", open: new Set() };
@@ -345,11 +404,12 @@ function entryHTML(e, q) {
     <button aria-expanded="${open}" aria-controls="b-${esc(e.id)}" data-id="${esc(e.id)}">
       <span class="e-title">${hl(e.title)}</span>
       <span class="e-meta">
-        ${e.myth ? `<span class="st" style="color:var(--text);border-color:var(--text)">міф</span>` : ""}
+        ${e.myth ? `<span class="st st-strong">міф</span>` : ""}
         ${e.unverified ? `<span class="st" title="Записано з памʼяті; джерела й цифри звірить рутина">не звірено</span>` : ""}
+        ${e.kind ? `<span class="st st-strong" title="${esc(KIND_TIP[e.kind] || "")}">${esc(e.kind)}</span>` : ""}
         ${e.severity ? `<span class="sev sev-${e.severity}">${SEV[e.severity]}</span>` : ""}
         ${e.status !== "active" ? `<span class="st st-${e.status}">${STATUS[e.status]}</span>` : ""}
-        ${e.level ? `<span class="lvl lvl-${e.level}" title="Рівень ${e.level}: ${LEVEL[e.level]}"><span class="sr">Рівень </span>${e.level}</span>` : ""}
+        ${e.level ? `<span class="lvl lvl-${e.level}" title="Рівень ${e.level}: ${esc(LEVEL[e.level])}"><span class="sr">Рівень </span>${e.level}</span>` : ""}
         <span class="chev" aria-hidden="true"></span>
       </span>
       ${e.summary ? `<span class="e-sum">${hl(e.summary)}</span>` : ""}
@@ -360,8 +420,8 @@ function entryHTML(e, q) {
 
 function entryBody(e) {
   const facts = [
-    `<span>id <b>${esc(e.id)}</b></span>`,
-    e.level ? `<span>рівень <b>${e.level}</b> · ${LEVEL[e.level].toLowerCase()}</span>` : "",
+    `<span>id <b translate="no">${esc(e.id)}</b></span>`,
+    e.level ? `<span>рівень <b>${e.level}</b> · ${esc(LEVEL[e.level].toLowerCase())}</span>` : "",
     `<span>статус <b>${STATUS[e.status]}</b></span>`,
     e.checked ? `<span>перевірено <b>${esc(e.checked)}</b></span>` : "",
   ].join("");
@@ -395,22 +455,24 @@ function pageTopic(slug, focusId) {
   }
   const seg = (name, values, labels) => values.length > 1 ? `<div class="seg" role="group" aria-label="${name === "level" ? "Рівень" : "Статус"}">
       ${["all", ...values].map(v => `<button data-f="${name}" data-v="${v}" aria-pressed="${state[name] === v}">${v === "all" ? "Усі" : labels(v)}</button>`).join("")}</div>` : "";
+  const crumb = t.kind === "inbox" ? "Inbox" : sectionOf(t.kind)?.label || "Теми";
+  route.announce = t.entries.length ? noun(t.kind, list.length) : "";
 
   return `
-    <div class="crumb"><a href="#/">Головна</a> / ${{ foundation: "Фундамент", topic: "Теми", checks: "Перевірки" }[t.kind]}</div>
+    <div class="crumb"><a href="#/">Головна</a> / ${esc(crumb)}</div>
     <h1 class="display">${esc(t.title)}</h1>
     ${t.intro_md ? `<div class="md measure intro">${md(t.intro_md)}</div>` : ""}
     ${t.entries.length ? `
       <div class="toolbar">
         ${seg("level", levels, v => v)}
         ${seg("status", statuses, v => STATUS[v])}
-        <span class="count" aria-live="polite">${plural(list.length, "практика", "практики", "практик")}</span>
+        <span class="count">${noun(t.kind, list.length)}</span>
         <button class="linkbtn" data-toggle-all>${list.every(e => state.open.has(e.id)) ? "Згорнути все" : "Розгорнути все"}</button>
       </div>
       ${list.length ? `<ul class="entries">${groups}</ul>` : `<div class="empty-state"><h2>Нічого не знайдено</h2><p class="muted">Жодна практика не відповідає фільтрам. <button class="linkbtn" style="margin:0" data-reset>Скинути фільтри</button></p></div>`}`
     : !t.intro_md || t.intro_md.length < 200 ? `
       <div class="empty-state"><h2>Тема ще порожня</h2>
-        <p class="muted">Практики з'являться тут після щотижневої курації: рутина збирає знахідки в Inbox, а в неділю переносить підтверджені (рівні A і B) у цю тему.</p>
+        <p class="muted">${esc(C.texts?.topic_empty || "Практики з'являться тут після курації: рутина збирає знахідки в Inbox, а підтверджені (рівні A і B) переносить у цю тему.")}</p>
         <p><a href="#/inbox">Подивитись Inbox →</a></p></div>` : ""}`;
 }
 
@@ -419,17 +481,15 @@ function pageInbox(date) {
     const d = DATA.inbox.find(x => x.date === date);
     if (!d) return pageMissing();
     return `<div class="crumb"><a href="#/">Головна</a> / <a href="#/inbox">Inbox</a></div>
-      <h1 class="display" style="font-size:clamp(40px,7vw,88px)">${esc(d.date)}</h1>
+      <h1 class="display" style="font-size:clamp(40px,7vw,88px)">${esc(d.title || d.date)}</h1>
       <div class="md measure intro">${md(d.md)}</div>`;
   }
   return `<div class="crumb"><a href="#/">Головна</a></div>
     <h1 class="display">Inbox</h1>
-    <p class="lead measure">Сирі щоденні дайджести. Їх не редагуємо — найкраще звідси переходить у теми під час курації.</p>
-    ${DATA.inbox.length ? `<ul class="inbox-list">${DATA.inbox.map(d => {
-      const first = (d.md.match(/## Головне за день\s*\n+([^\n]+)/) || [])[1] || "";
-      return `<li><a href="#/inbox/${d.date}"><span>${esc(d.date)}</span><span class="muted" style="font-weight:400;text-align:right">${esc(first.slice(0, 90))}</span></a></li>`;
-    }).join("")}</ul>`
-    : `<div class="empty-state"><h2>Ще жодного дайджесту</h2><p class="muted">Рутина «Frontender Man — щоденний дайджест» запускається щодня близько 9:00. Після запуску перезбери вʼювер: <code>python3 viewer/build.py</code>.</p></div>`}`;
+    <p class="lead measure">${esc(C.inbox?.lead || "Сирі щоденні дайджести. Їх не редагуємо — найкраще звідси переходить у теми під час курації.")}</p>
+    ${DATA.inbox.length ? `<ul class="inbox-list">${DATA.inbox.map(d =>
+      `<li><a href="#/inbox/${d.date}"><span>${esc(d.title || d.date)}</span><span class="muted" style="font-weight:400;text-align:right">${esc((d.note || "").slice(0, 90))}</span></a></li>`).join("")}</ul>`
+    : `<div class="empty-state"><h2>Ще жодного дайджесту</h2><p class="muted">${esc(C.inbox?.empty || "Дайджести з'являться після запуску рутини.")} Після змін перезбери вʼювер: <code translate="no">python3 viewer/build.py</code>.</p></div>`}`;
 }
 
 function pageDoc(slug) {
@@ -455,22 +515,23 @@ function pageSearch(q) {
   const res = ENTRIES.filter(hit).sort((a, b) => score(b) - score(a));
   const byTopic = {};
   res.forEach(e => (byTopic[e.topic.slug] ||= []).push(e));
+  route.announce = plural(res.length, "результат", "результати", "результатів");
   return `<h1 class="sr">Результати пошуку</h1>
-    <p class="results-h" aria-live="polite">${plural(res.length, "результат", "результати", "результатів")} для «${esc(q)}»</p>
+    <p class="results-h">${plural(res.length, "результат", "результати", "результатів")} для «${esc(q)}»</p>
     ${res.length ? Object.entries(byTopic).map(([slug, es]) => `
       <h2 class="label group-h"><a href="#/t/${slug}" style="text-decoration:none">${esc(topicBySlug[slug].title)}</a></h2>
       <ul class="entries">${es.map(e => entryHTML(e, q)).join("")}</ul>`).join("")
-    : `<div class="empty-state"><h2>Нічого не знайдено</h2><p class="muted">Спробуй інше слово або id (наприклад, <code>ux-law-021</code>). Пошук іде по назвах, правилах, тексті й джерелах.</p></div>`}`;
+    : `<div class="empty-state"><h2>Нічого не знайдено</h2><p class="muted">Спробуй інше слово або id (наприклад, <code translate="no">${esc(C.search_example || "id-001")}</code>). Пошук іде по назвах, правилах, тексті й джерелах.</p></div>`}`;
 }
 
 function pageReviews() {
   return `<div class="crumb"><a href="#/">Головна</a></div>
     <h1 class="display">Ревʼю</h1>
-    <p class="lead measure">Звіти скіла design-review: бали за формулою, знахідки з перевірок, виправлення кодом.</p>
-    ${REVIEWS.length ? `<ul class="rev-list">${REVIEWS.map(r => `<li><a href="${r.base}report.html">
+    <p class="lead measure">${esc(C.texts?.reviews_lead || "Звіти скілів ревʼю.")}</p>
+    ${REVIEWS.length ? `<ul class="rev-list">${REVIEWS.map(r => `<li><a href="${esc(r.base)}report.html">
       <b>${r.scores?.overall ?? "—"}</b><span><span class="rt" style="font-weight:700">${esc(r.title)}</span><br><span class="muted" style="font-size:13px">${esc(r.date)} · ${plural((r.flow || []).length, "екран", "екрани", "екранів")} · ${plural((r.findings || []).length, "знахідка", "знахідки", "знахідок")}</span></span>
-      <span class="muted" style="font-size:13px">${r.rating ? "оцінка " + r.rating.score + "/5" : "без оцінки"}</span></a></li>`).join("")}</ul>`
-    : `<div class="empty-state"><h2>Ще жодного ревʼю</h2><p class="muted">Попроси Claude в цьому репозиторії «зроби ревʼю <URL>» — скіл design-review збере звіт сюди.</p></div>`}`;
+      <span class="muted" style="font-size:13px">${r.rating ? "оцінка " + esc(r.rating.score) + "/5" : "без оцінки"}</span></a></li>`).join("")}</ul>`
+    : `<div class="empty-state"><h2>Ще жодного ревʼю</h2><p class="muted">${esc(C.texts?.reviews_empty || "Звіти з'являться тут після першого ревʼю.")}</p></div>`}`;
 }
 
 function pageMissing() {
@@ -484,22 +545,25 @@ function route() {
   const [kind, a, b] = h.split("/");
   if (kind !== "search" && $("#q").value) $("#q").value = "";
   const q = $("#q").value.trim();
+  route.announce = "";
   let html, key = h;
   if (q && kind === "search") html = pageSearch(q);
   else if (!kind) { html = pageHome(); key = ""; }
   else if (kind === "t") { if (lastRoute?.split("/")[1] !== a) { state.level = "all"; state.status = "all"; } html = pageTopic(a, b); key = "t/" + a; }
   else if (kind === "inbox") { html = pageInbox(a); key = "inbox"; }
   else if (kind === "d") { html = pageDoc(a); key = "d/" + a; }
-  else if (kind === "reviews") { html = pageReviews(); key = "reviews"; }
+  else if (kind === "reviews" && !DATA.public) { html = pageReviews(); key = "reviews"; }
+  else if (EXT.routes[kind]) { html = EXT.routes[kind](a, b); key = kind; }
   else if (kind === "search") { location.hash = "#/"; return; }
   else html = pageMissing();
   const sameTopic = lastRoute && lastRoute.split("/").slice(0, 2).join("/") === h.split("/").slice(0, 2).join("/");
   $("#main").innerHTML = `<div class="page${key === "" && kind !== "search" ? " home" : ""}">${html}</div>`;
   renderSidebar(key);
-  document.title = (key ? ($("#main h1")?.textContent || "").trim() + " · " : "") + "Frontender Man";
-  document.body.classList.remove("nav-open"); $("#menuBtn").setAttribute("aria-expanded", "false");
+  document.title = (key ? ($("#main h1")?.textContent || "").trim() + " · " : "") + NAME;
+  toggleNav(false, true);
   if (b && kind === "t") document.getElementById(b)?.scrollIntoView({ block: "start" });
   else if (!sameTopic && kind !== "search") window.scrollTo(0, 0);
+  if (route.announce) announce(route.announce);
   lastRoute = h;
 }
 
@@ -527,9 +591,15 @@ $("#main").addEventListener("click", e => {
   const c = e.target.closest("[data-copy]");
   if (c) {
     const url = location.href.split("#")[0] + "#/t/" + c.dataset.copy;
-    navigator.clipboard?.writeText(url).then(() => { c.textContent = "Скопійовано ✓"; setTimeout(() => c.textContent = "Скопіювати посилання", 1600); });
+    const done = txt => { c.textContent = txt; setTimeout(() => c.textContent = "Скопіювати посилання", 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done("Скопійовано ✓"), () => done("Не вдалося скопіювати"));
+    else done("Не вдалося скопіювати");
   }
 });
+
+/* Перехід посиланням переносить фокус у зміст, щоб клавіатура не лишалась у меню */
+let focusMain = false;
+document.addEventListener("click", e => { if (e.target.closest("a[href^='#/']")) focusMain = true; });
 
 let prevHash = "#/";
 $("#q").addEventListener("input", e => {
@@ -538,7 +608,7 @@ $("#q").addEventListener("input", e => {
   else { location.hash = prevHash; }
 });
 document.addEventListener("keydown", e => {
-  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if (e.key === "/" && !typing) { e.preventDefault(); $("#q").focus(); $("#q").select(); }
   if (e.key === "Escape") {
     if (document.body.classList.contains("nav-open")) { toggleNav(false); $("#menuBtn").focus(); }
@@ -546,28 +616,40 @@ document.addEventListener("keydown", e => {
   }
 });
 
-function toggleNav(force) {
+function toggleNav(force, silent) {
   const open = force ?? !document.body.classList.contains("nav-open");
   document.body.classList.toggle("nav-open", open);
   $("#menuBtn").setAttribute("aria-expanded", open);
-  if (open) $("#sidebar a[aria-current]")?.focus();
+  $("#main").inert = open;
+  if (open && !silent) $("#sidebar a[aria-current]")?.focus();
 }
 $("#menuBtn").addEventListener("click", () => toggleNav());
 $("#scrim").addEventListener("click", () => toggleNav(false));
 
 /* Тема: системна за замовчуванням, вибір запам'ятовується */
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-const saved = store.get("dm-theme");
+const THEME_KEY = C.theme_key || "dm-theme";
+const isDark = () => document.documentElement.dataset.theme
+  ? document.documentElement.dataset.theme === "dark"
+  : matchMedia("(prefers-color-scheme: dark)").matches;
+const themeLabel = () => $("#themeBtn").setAttribute("aria-label", isDark() ? "Увімкнути світлу тему" : "Увімкнути темну тему");
+const saved = store.get(THEME_KEY);
 if (saved) document.documentElement.dataset.theme = saved;
+themeLabel();
 $("#themeBtn").addEventListener("click", () => {
-  const dark = document.documentElement.dataset.theme
-    ? document.documentElement.dataset.theme === "dark"
-    : matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.dataset.theme = dark ? "light" : "dark";
-  store.set("dm-theme", document.documentElement.dataset.theme);
+  document.documentElement.dataset.theme = isDark() ? "light" : "dark";
+  store.set(THEME_KEY, document.documentElement.dataset.theme);
+  themeLabel();
 });
+if (C.search_placeholder) $("#q").placeholder = C.search_placeholder;
 
-window.addEventListener("hashchange", route);
+/* ── Розширення бази (viewer/extension.html) ── */
+/*__EXT_JS__*/
+
+window.addEventListener("hashchange", () => {
+  route();
+  if (focusMain) { $("#main").focus({ preventScroll: true }); focusMain = false; }
+});
 route();
 </script>
 </body>

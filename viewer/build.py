@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Збирає viewer/index.html з markdown-бази знань.
+"""Збирає viewer/index.html з markdown-бази знань (спільне ядро вʼювера менів).
 
-Запуск з кореня репозиторію:  python3 viewer/build.py
+Запуск з кореня репозиторію:  python3 viewer/build.py [--public]
 Без залежностей. Дані вбудовуються в HTML, тож файл відкривається напряму (file://).
+
+Ядро однакове в designer-man, frontender-man і career-man; різниця — лише у viewer/config.json
+і необовʼязковому розширенні viewer/extension.py + viewer/extension.html.
+Формат — viewer/FORMAT.md. Правити ядро лише в designer-man, потім python3 viewer/sync.py.
 """
 import argparse
+import importlib.util
 import json
 import re
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+VIEWER = Path(__file__).resolve().parent
+ROOT = VIEWER.parent
 KNOW = ROOT / "knowledge"
-TEMPLATE = Path(__file__).with_name("template.html")
-OUT = Path(__file__).with_name("index.html")
-
-FOUNDATION = ["browser-model", "css-cascade", "js-runtime"]
+TEMPLATE = VIEWER / "template.html"
+CONFIG = VIEWER / "config.json"
 
 FIELD = {
     "id": re.compile(r"\*\*id:\*\*\s*([\w.-]+)"),
@@ -23,6 +27,7 @@ FIELD = {
     "status": re.compile(r"\*\*статус:\*\*\s*(active|watch|deprecated)"),
     "verified": re.compile(r"\*\*звірено:\*\*\s*(так|ні)"),
     "myth": re.compile(r"\*\*тип:\*\*\s*(міф)"),
+    "kind": re.compile(r"\*\*тип:\*\*\s*(поріг|ремесло)"),
     "severity": re.compile(r"\*\*серйозність:\*\*\s*(critical|major|minor|polish)"),
     "checked": re.compile(r"(?:перевірено|додано / перевірено):\*\*\s*(?:[\d-]+\s*/\s*)?(\d{4}-\d{2}-\d{2})"),
 }
@@ -37,7 +42,7 @@ def strip_md(s: str) -> str:
     return re.sub(r"[*_`]", "", s).strip()
 
 
-def parse_principles(path: Path, kind: str = None) -> dict:
+def parse_principles(path: Path, kind: str = "topic") -> dict:
     text = path.read_text(encoding="utf-8")
     slug = path.stem
     title_m = re.match(r"#\s+(.+)", text)
@@ -74,6 +79,7 @@ def parse_principles(path: Path, kind: str = None) -> dict:
             "severity": f["severity"],
             "unverified": f["verified"] == "ні",
             "myth": bool(f["myth"]),
+            "kind": f["kind"],
             "group": group,
             "summary": strip_md(rule.group(1)) if rule else "",
             "sources_md": " · ".join(src),
@@ -85,7 +91,7 @@ def parse_principles(path: Path, kind: str = None) -> dict:
     return {
         "slug": slug,
         "title": title_m.group(1).strip() if title_m else slug,
-        "kind": kind or ("foundation" if slug in FOUNDATION else "topic"),
+        "kind": kind,
         "intro_md": intro.strip(),
         "entries": entries,
     }
@@ -95,42 +101,110 @@ def doc(path: Path, slug: str, title: str) -> dict:
     return {"slug": slug, "title": title, "md": path.read_text(encoding="utf-8") if path.exists() else ""}
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description="Збирає вʼювер бази знань")
-    ap.add_argument("--public", action="store_true", help="без ревʼю (для публічного деплою)")
-    ap.add_argument("--out", type=Path, default=OUT, help="куди писати index.html")
-    args = ap.parse_args()
+def section_topics(sec: dict) -> list:
+    """Теми одного розділу sidebar. Розділ = папка в knowledge/ + kind; див. FORMAT.md."""
+    folder = KNOW / sec["dir"]
+    have = {p.stem: p for p in folder.glob("*.md") if sec.get("readme") or p.name != "README.md"} if folder.exists() else {}
+    kind, out = sec["kind"], []
+    if "slugs" in sec:  # лише ці файли, у цьому порядку (наприклад, фундамент)
+        return [parse_principles(have[s], kind) for s in sec["slugs"] if s in have]
+    skip = set(sec.get("exclude", []))
+    for s, title in sec.get("order", {}).items():  # фіксований порядок; немає файлу — порожнє місце
+        out.append(parse_principles(have[s], kind) if s in have else
+                   {"slug": s, "title": title, "kind": kind, "intro_md": "", "entries": []})
+        skip.add(s)
+    first, last = sec.get("first", []), sec.get("last", [])
+    rest = sorted((s for s in have if s not in skip), key=lambda s: (s not in first, s in last, s))
+    return out + [parse_principles(have[s], kind) for s in rest]
 
-    topics = [parse_principles(p) for p in sorted((KNOW / "principles").glob("*.md"))]
-    topics += [parse_principles(p, "topic") for p in sorted((KNOW / "references").glob("*.md")) if p.name != "README.md"]
-    order = {s: i for i, s in enumerate(FOUNDATION)}
-    topics.sort(key=lambda t: (t["kind"] != "foundation", order.get(t["slug"], 99), t["slug"]))
-    topics += [parse_principles(p, "checks") for p in sorted((KNOW / "checks").glob("*.md"))]
+
+def load_inbox(cfg: dict) -> tuple:
+    """Inbox: knowledge/inbox/*.md або підпапки дат. Повертає (дайджести, теми для пошуку)."""
+    icfg = cfg.get("inbox", {})
+    heading = icfg.get("summary_heading")
+    base = KNOW / "inbox"
+    inbox, searchable = [], []
+    files = sorted(base.rglob("*.md"), key=lambda p: str(p.relative_to(base)), reverse=True) if base.exists() else []
+    for p in files:
+        rel = p.relative_to(base).with_suffix("")
+        key = "--".join(rel.parts)
+        text = p.read_text(encoding="utf-8")
+        note = ""
+        if heading:
+            m = re.search(r"^## " + re.escape(heading) + r"\s*\n+([^\n]+)", text, flags=re.M)
+            note = strip_md(m.group(1)) if m else ""
+        if not note:
+            note = next((strip_md(l.lstrip("> ")) for l in text.splitlines() if l.strip() and not l.startswith("#")), "")
+        inbox.append({"date": key, "title": " · ".join(rel.parts), "note": note, "md": text})
+        if icfg.get("searchable"):
+            t = parse_principles(p, "inbox")
+            t["slug"], t["title"] = "inbox-" + key, " · ".join(rel.parts)
+            for e in t["entries"]:
+                e["id"] = "i-" + e["id"]
+            if t["entries"]:
+                searchable.append(t)
+    return inbox, searchable
+
+
+def load_extension():
+    path = VIEWER / "extension.py"
+    if not path.exists():
+        return None
+    spec = importlib.util.spec_from_file_location("viewer_extension", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def main() -> None:
+    cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
+    ap = argparse.ArgumentParser(description=f"Збирає вʼювер {cfg['name']}")
+    ap.add_argument("--public", action="store_true", help="публічна збірка: без ревʼю і приватних даних")
+    ap.add_argument("--public-only", action="store_true", help="те саме, що --public (сумісність)")
+    ap.add_argument("--out", type=Path, default=None, help="куди писати HTML")
+    args = ap.parse_args()
+    public = args.public or args.public_only
+    out = args.out or VIEWER / (cfg.get("public_out") if public and cfg.get("public_out") else "index.html")
+
+    topics = []
+    for sec in cfg["sections"]:
+        topics += section_topics(sec)
+    inbox, searchable = load_inbox(cfg)
+    topics += searchable
 
     reviews = []
-    for p in ([] if args.public else sorted((ROOT / "reviews").glob("*/review.json"), reverse=True)):
+    for p in ([] if public else sorted((ROOT / "reviews").glob("*/review.json"), reverse=True)):
         r = json.loads(p.read_text(encoding="utf-8"))
         r["base"] = f"../reviews/{p.parent.name}/"
         reviews.append(r)
 
-    inbox = [
-        {"date": p.stem, "md": p.read_text(encoding="utf-8")}
-        for p in sorted((KNOW / "inbox").glob("*.md"), reverse=True)
-    ]
-    docs = [
-        doc(KNOW / "sources" / "sources.md", "sources", "Джерела"),
-        doc(KNOW / "CURATION_LOG.md", "curation", "Журнал курації"),
-        doc(ROOT / "ROADMAP.md", "roadmap", "Roadmap"),
-        doc(ROOT / "README.md", "about", "Про проєкт"),
-    ]
-    data = {"built": datetime.now().strftime("%Y-%m-%d %H:%M"), "topics": topics, "inbox": inbox, "docs": docs, "reviews": reviews, "public": args.public}
+    docs = [doc(ROOT / d["path"], d["slug"], d["title"]) for d in cfg.get("docs", [])]
+    if not public:
+        docs = [doc(ROOT / d["path"], d["slug"], d["title"]) for d in cfg.get("private_docs", [])] + docs
+
+    client = {k: v for k, v in cfg.items() if k not in ("docs", "private_docs", "sync_targets", "core_master")}
+    data = {"built": datetime.now().strftime("%Y-%m-%d %H:%M"), "config": client, "topics": topics,
+            "inbox": inbox, "docs": docs, "reviews": reviews, "public": public}
+
+    ext = load_extension()
+    if ext and hasattr(ext, "extend"):
+        ext.extend(data, {"root": ROOT, "know": KNOW, "public": public, "parse": parse_principles, "doc": doc, "strip_md": strip_md})
+    ext_html = (VIEWER / "extension.html").read_text(encoding="utf-8") if (VIEWER / "extension.html").exists() else ""
+    ext_css = "\n".join(re.findall(r"^<style>\n?(.*?)^</style>", ext_html, flags=re.S | re.M))
+    ext_js = "\n".join(re.findall(r"^<script>\n?(.*?)^</script>", ext_html, flags=re.S | re.M))
+
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", payload)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(html, encoding="utf-8")
+    name = cfg["name"]
+    html = (TEMPLATE.read_text(encoding="utf-8")
+            .replace("/*__DATA__*/null", payload)
+            .replace("/*__EXT_CSS__*/", ext_css)
+            .replace("/*__EXT_JS__*/", ext_js)
+            .replace("__NAME__", name))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
 
     n = sum(len(t["entries"]) for t in topics)
-    print(f"{args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out} — тем: {len(topics)}, записів: {n}, дайджестів: {len(inbox)}, ревʼю: {len(reviews)}")
+    print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} — тем: {len(topics)}, записів: {n}, дайджестів: {len(inbox)}, ревʼю: {len(reviews)}")
 
 
 if __name__ == "__main__":
