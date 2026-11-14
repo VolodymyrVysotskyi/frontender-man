@@ -7,9 +7,9 @@ _Фундамент. Як браузер перетворює HTML, CSS і JS н
 - **id:** br-001
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
-- **джерела:** [MDN — How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/How_browsers_work)
+- **додано / перевірено:** 2026-11-10 / 2026-11-14
+- **звірено:** так
+- **джерела:** [MDN — How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/How_browsers_work), [MDN — CSS and JavaScript animation performance](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/CSS_JavaScript_animation_performance)
 
 **Правило.** Анімуй лише властивості, які не запускають layout (переважно `transform` і `opacity`); зміну ширини, висоти або позицій у кадрах анімації не роби.
 
@@ -26,8 +26,8 @@ _Фундамент. Як браузер перетворює HTML, CSS і JS н
 - **id:** br-002
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-11-14
+- **звірено:** так
 - **джерела:** [MDN — Long Tasks API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming), [HTML Standard — event loops](https://html.spec.whatwg.org/multipage/webappapis.html#event-loops)
 
 **Правило.** Задачі, що тривають довше за 50 мс, розбивай на частини або переноси у Web Worker; між частинами віддавай керування браузеру, щоб він оброблив ввід.

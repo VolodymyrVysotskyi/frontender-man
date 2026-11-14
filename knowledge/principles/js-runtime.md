@@ -7,8 +7,8 @@ _Фундамент. Як виконується JavaScript у браузері:
 - **id:** jr-001
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-11-14
+- **звірено:** так
 - **джерела:** [MDN — Event loop](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop), [MDN — Web Workers API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API)
 
 **Правило.** CPU-важкі обчислення (парсинг великих JSON, фільтрація тисяч рядків, криптографія) виноси у Web Worker, а в головному потоці тримай лише оновлення UI.
