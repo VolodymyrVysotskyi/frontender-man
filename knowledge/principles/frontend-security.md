@@ -26,11 +26,13 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** sec-002
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
+- **додано / перевірено:** 2026-11-10 / 2026-11-15
 - **звірено:** ні
-- **джерела:** [MDN — Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy), [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+- **джерела:** [MDN — Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy), [MDN — Trusted Types API](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API), [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
 
 **Правило.** Віддавай заголовок `Content-Security-Policy` з явним переліком джерел скриптів і стилів; уникай `unsafe-inline` і `unsafe-eval`, а інлайн-скрипти заміняй на файли або nonce.
+
+**Доповнення (2026-11-15).** Trusted Types — Baseline Newly available з лютого 2026 (MDN): директива CSP `require-trusted-types-for 'script'` змушує передавати у DOM XSS sinks (на кшталт `innerHTML`) лише Trusted Types, інакше `TypeError`; директива `trusted-types` обмежує імена політик.
 
 **Чому.** CSP не дає браузеру виконати скрипт, якого немає в політиці, навіть якщо XSS вже потрапив у сторінку. Це другий шар захисту поверх екранування.
 
