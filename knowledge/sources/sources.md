@@ -25,5 +25,7 @@
 | Material Design 3 (m3.material.io) | дизайн-система Google | B | easing і тривалості переходів, motion. Сторінки рендеряться JS: відкривати у вбудованому браузері |
 | TanStack Query (tanstack.com/query) | документація бібліотеки | B | стан, кеш, серверні дані |
 | Codrops (tympanus.net/codrops) | туторіали, демо, кейси, добірка сайтів | натхнення (без рівня) | реалізація ефектів (GSAP, WebGL, шейдери, CSS), розбір кейсів. Дизайнерську частину (кейси, інтервʼю) бере designer-man. Автозавантаження дає 403, відкривати у вбудованому браузері; код не копіюємо, перевіряти ліцензію демо |
+| Chrome for Developers blog (developer.chrome.com/blog), Modern Web Guidance (github.com/GoogleChrome/modern-web-guidance) | блог вендора, скіли для агентів, Apache-2.0 | C/B | перелік типових помилок реалізації (Top 10 things AI gets wrong) — кандидати у `checks/candidates.md`; кожен пункт перевіряти за MDN/WCAG. Eval-цифри — вендора про власний продукт, не доказ |
+| WebKit blog (webkit.org/blog) | блог рушія | B | Safari/WebKit features, поради авторів стандартів (Jen Simmons та ін.); першоджерело для поведінки Safari. Кінець релізних нотаток часто не читаємо повністю |
 
 Додавати нові джерела з поясненням, чому їм довіряємо. Джерела, які тільки описують власний продукт, не беремо як доказ.

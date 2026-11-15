@@ -7,8 +7,8 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** fm-001
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-11-15
+- **звірено:** так
 - **джерела:** [MDN — label](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label), [WCAG 2.2 — 3.3.2 Labels or Instructions](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html)
 
 **Правило.** Кожне поле має видимий `<label>`, звʼязаний через `for`/`id` (або обгортку); placeholder не замінює підпис.
@@ -26,8 +26,8 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** fm-002
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-11-15
+- **звірено:** так
 - **джерела:** [WCAG 2.2 — 3.3.1 Error Identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html), [GOV.UK Design System — Error summary](https://design-system.service.gov.uk/components/error-summary/)
 
 **Правило.** Текст помилки описує, що не так, і як виправити, стоїть біля відповідного поля і звʼязаний з ним (`aria-describedby`); при відправці з кількома помилками показуй підсумок з посиланнями на поля.
@@ -36,7 +36,7 @@ _Курована база. Формат — templates/principle.md. Лише р
 
 **Коли не застосовувати.** Для одного поля без відправки достатньо інлайн-повідомлення. Не повідомляй про помилку, поки користувач ще вводить (окрім явних обмежень, як-от довжина пароля).
 
-**Платформи.** Web і мобільний web. На мобільному фокус переводь на перше помилкове поле, щоб користувач бачив контекст.
+**Платформи.** Web і мобільний web. Після відправки з помилками GOV.UK радить переводити фокус на підсумок помилок (govuk-frontend робить це сам) і показувати підсумок навіть для однієї помилки; посилання в підсумку ведуть до полів.
 
 **Як перевірити.** Відправка порожньої форми показує підсумок з посиланнями; кожна помилка озвучується скрінрідером разом із полем.
 
@@ -45,9 +45,9 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** fm-003
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
-- **джерела:** [MDN — Constraint validation](https://developer.mozilla.org/en-US/docs/Web/HTML/Constraint_validation), [MDN — autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete)
+- **додано / перевірено:** 2026-11-10 / 2026-11-15
+- **звірено:** так
+- **джерела:** [MDN — Constraint validation](https://developer.mozilla.org/en-US/docs/Web/HTML/Constraint_validation), [MDN — autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete), [MDN — inputmode](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inputmode), [MDN — input type=tel](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/tel)
 
 **Правило.** Використовуй `type`, `required`, `pattern`, `min`/`max`, `inputmode` і `autocomplete` для першого рівня перевірки і Constraint Validation API для повідомлень; сервер повторює перевірку й не покладається на клієнт.
 
