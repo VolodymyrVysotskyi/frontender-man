@@ -7,8 +7,8 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** cl-001
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-11-17
+- **звірено:** так
 - **джерела:** [MDN — CSS Flexible Box Layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout), [MDN — CSS Grid Layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout)
 
 **Правило.** Рядок кнопок, навігацію або картки в одному напрямку роби через Flex; сітку, де важливі і рядки, і колонки (галерея, дашборд), — через Grid.
@@ -26,8 +26,8 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** cl-002
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-11-17
+- **звірено:** так
 - **джерела:** [MDN — CSS logical properties and values](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values)
 
 **Правило.** Для відступів і меж використовуй логічні властивості (`margin-inline-start`, `padding-block`, `inset-inline`) замість `left`/`right`/`top`/`bottom`, якщо інтерфейс може стати двонаправленим.
@@ -45,8 +45,8 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** cl-003
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-11-17
+- **звірено:** так
 - **джерела:** [MDN — clamp()](https://developer.mozilla.org/en-US/docs/Web/CSS/clamp), [MDN — min()](https://developer.mozilla.org/en-US/docs/Web/CSS/min)
 
 **Правило.** Для розмірів шрифту, відступів і ширини контейнерів задавай діапазон `clamp(мін, пропорційно, макс)` замість набору фіксованих значень під кожну ширину.
