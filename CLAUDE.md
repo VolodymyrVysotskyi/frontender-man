@@ -28,6 +28,9 @@
 **Фундамент:** browser-model, css-cascade, js-runtime
 **Теми:** css-layout, javascript, forms, state-data, responsive, frontend-security, motion-animation
 
+## Смак власника
+Правки власника в коді й русі (easing, тривалість, реалізація) записує `learn-taste` у `designer-man/knowledge/taste.md`, розділ «Код і рух». Тут окремого файлу смаку немає навмисно. `review-motion` і `review-interface` читають цей розділ перед ревʼю.
+
 ## Перехресні посилання з designer-man
 Практики з UX, доступності й візуального дизайну не дублюються тут: якщо правило стосується дизайну, пиши посилання на `designer-man/knowledge/principles/<тема>.md` з id. Фронтенд-специфіка (як реалізувати) лишається тут. Для руху: `motion-animation` посилається на `designer-man/knowledge/principles/motion.md` (mo-002, mo-005).
 

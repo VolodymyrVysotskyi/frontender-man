@@ -3,6 +3,15 @@ name: review-interface
 description: Ревʼю реалізації інтерфейсу в коді (HTML, CSS, JS/React) — форми, навігація, touch, доступність, стани даних, контент, тема. Знахідки — таблиця Before | After | Why з file:line, у кінці вердикт Approve або Block. Рух і анімації не перевіряє: для них review-motion.
 ---
 
+<!-- paths-anchor -->
+## Де що лежить (скіл підключений глобально)
+Скіл запускається з будь-якої папки, тому відносні шляхи нижче рахуй **не від поточної папки**, а від коренів:
+- `DESIGNER_MAN` = `/Users/vladimirus/Documents/Claude/Projects/designer-man` (knowledge/, agent/, reviews/, capture.mjs, viewer/)
+- `FRONTENDER_MAN` = `/Users/vladimirus/Documents/Claude/Projects/frontender-man` (knowledge/, agent/skills/*/scan.sh, STANDARDS.md)
+- `PORTFOLIO` = `/Users/vladimirus/Documents/Claude/Projects/portfolio` (DESIGN.md, CONTENT.md, BACKLOG.md, src/, cases.json)
+
+Шлях без префікса в цьому скілі — від `FRONTENDER_MAN`. Шлях `../designer-man/…` чи `../frontender-man/…` — від відповідного кореня вище. Якщо потрібної папки немає серед доступних у сесії, спершу `request_directory`; не шукай бази в поточній папці й не вгадуй їх.
+
 # review-interface
 
 _Основа перевірок — Vercel Web Interface Guidelines (MIT, © Vercel), [AGENTS.md](https://github.com/vercel-labs/web-interface-guidelines/blob/main/AGENTS.md), переказані й привʼязані до бази frontender-man. Формат ревʼю — як у review-motion (адаптовано з emilkowalski/skills, MIT)._
@@ -11,6 +20,7 @@ _Основа перевірок — Vercel Web Interface Guidelines (MIT, © Ve
 
 ## Звідки правила (гібрид)
 
+- **Смак власника:** `../designer-man/knowledge/taste.md`, розділ «Код і рух». Порушення познач «смак:», вони не блокують Approve.
 - **Чекліст** — `knowledge/checks/candidates.md`. Кожна перевірка має id `cand-…`, серйозність і основу.
 - **Правило рівня B** (основа — id на кшталт `fm-004`, `rs-005`): відкрий `knowledge/principles/<тема>.md`, знайди запис за id (`grep -n "id:\*\* rs-005" knowledge/principles/*.md`) і бери «Правило» та «Як перевірити» звідти. Цитуй id у Why.
 - **Правило рівня C** (основа — C): точні значення в [STANDARDS.md](STANDARDS.md). У Why познач «C».

@@ -3,6 +3,15 @@ name: review-motion
 description: Ревʼю руху й анімацій у CSS/JS (transition, keyframes, Motion, WAAPI, жести) на високий рівень ремесла. Знахідки — таблиця Before | After | Why з file:line і точними значеннями, у кінці вердикт Approve або Block. Використовуй, коли просять перевірити анімації, переходи, motion у діффі чи компоненті.
 ---
 
+<!-- paths-anchor -->
+## Де що лежить (скіл підключений глобально)
+Скіл запускається з будь-якої папки, тому відносні шляхи нижче рахуй **не від поточної папки**, а від коренів:
+- `DESIGNER_MAN` = `/Users/vladimirus/Documents/Claude/Projects/designer-man` (knowledge/, agent/, reviews/, capture.mjs, viewer/)
+- `FRONTENDER_MAN` = `/Users/vladimirus/Documents/Claude/Projects/frontender-man` (knowledge/, agent/skills/*/scan.sh, STANDARDS.md)
+- `PORTFOLIO` = `/Users/vladimirus/Documents/Claude/Projects/portfolio` (DESIGN.md, CONTENT.md, BACKLOG.md, src/, cases.json)
+
+Шлях без префікса в цьому скілі — від `FRONTENDER_MAN`. Шлях `../designer-man/…` чи `../frontender-man/…` — від відповідного кореня вище. Якщо потрібної папки немає серед доступних у сесії, спершу `request_directory`; не шукай бази в поточній папці й не вгадуй їх.
+
 # review-motion
 
 _Адаптовано з emilkowalski/skills, MIT, © 2026 Emil Kowalski — [review-animations/SKILL.md](https://github.com/emilkowalski/skills/blob/main/skills/review-animations/SKILL.md). Переклад, скорочення і привʼязка до бази frontender-man мої._
@@ -16,6 +25,7 @@ _Адаптовано з emilkowalski/skills, MIT, © 2026 Emil Kowalski — [re
 ## Звідки правила (гібрид)
 
 - **Рівень B** (id `ma-…`, `mo-…`, `br-…`): відкрий `knowledge/principles/motion-animation.md` (або `browser-model.md`, `designer-man/knowledge/principles/motion.md`), знайди запис за id (`grep -n "id:\*\* ma-008" knowledge/principles/*.md`) і бери «Правило» та «Як перевірити» звідти. Цитуй id у Why.
+- **Смак власника:** `../designer-man/knowledge/taste.md`, розділ «Код і рух». Порушення познач «смак:», вони не блокують Approve, якщо правило B/C не порушене.
 - **Рівень C** (практики Еміля Ковальського і mblode): точні значення в [STANDARDS.md](STANDARDS.md). На кожне питання там одна канонічна цифра; альтернативи не пропонуй. У Why познач «C».
 - Якщо база і STANDARDS розходяться — перемагає база (B).
 
