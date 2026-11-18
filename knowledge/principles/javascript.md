@@ -6,8 +6,8 @@ _Курована база. Формат — templates/principle.md. Лише р
 
 - **id:** js-001
 - **рівень:** B
-- **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
+- **статус:** watch
+- **додано / перевірено:** 2026-11-10 / 2026-11-19
 - **звірено:** ні
 - **джерела:** [MDN — Reflow (глосарій)](https://developer.mozilla.org/en-US/docs/Glossary/Reflow)
 
@@ -26,9 +26,9 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** js-002
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
-- **джерела:** [MDN — import(): dynamic import](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import#dynamic_imports)
+- **додано / перевірено:** 2026-11-10 / 2026-11-19
+- **звірено:** так
+- **джерела:** [MDN — import() (оператор)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import)
 
 **Правило.** Рідко використовуваний код (модалка з налаштуваннями, редактор, карта) завантажуй через `import()` у момент потреби, а не в початковому бандлі.
 
@@ -44,8 +44,8 @@ _Курована база. Формат — templates/principle.md. Лише р
 
 - **id:** js-003
 - **рівень:** B
-- **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
+- **статус:** watch
+- **додано / перевірено:** 2026-11-10 / 2026-11-19
 - **звірено:** ні
 - **джерела:** [MDN — Progressive enhancement (глосарій)](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement)
 
