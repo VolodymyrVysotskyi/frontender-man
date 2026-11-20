@@ -7,8 +7,8 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** sd-001
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-11-20
+- **звірено:** так
 - **джерела:** [TanStack Query — Overview](https://tanstack.com/query/latest/docs/framework/react/overview)
 
 **Правило.** Дані з сервера (списки, профіль, статуси) зберігай як кеш з часом життя і умовою оновлення; не дублюй їх у глобальному сторі, якщо вони не потрібні для локального UI-стану.
@@ -26,9 +26,9 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** sd-002
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
-- **джерела:** [MDN — AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController), [MDN — Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
+- **додано / перевірено:** 2026-11-10 / 2026-11-20
+- **звірено:** так
+- **джерела:** [MDN — AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController), [MDN — Using the Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch); порожній стан як UI-рішення — designer-man `ux-writing.md` (writing-007)
 
 **Правило.** Кожен екран із даними має явні стани: завантаження (skeleton або спінер), помилка (з діями «повторити»), порожньо (з поясненням і дією); запит, який більше не потрібен, скасовуй через `AbortController`.
 
@@ -45,9 +45,9 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** sd-003
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
-- **джерела:** [MDN — History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API), [MDN — URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams)
+- **додано / перевірено:** 2026-11-10 / 2026-11-20
+- **звірено:** так
+- **джерела:** [MDN — History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API), [MDN — URLSearchParams](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams), [OWASP — Information exposure through query strings in URL](https://community.owasp.org/vulnerabilities/Information_exposure_through_query_strings_in_url)
 
 **Правило.** Стан, який користувач хоче передати або повернути (фільтри, пагінація, вкладка), зберігай у query-параметрах URL; персональні й чутливі дані в URL не клади.
 
