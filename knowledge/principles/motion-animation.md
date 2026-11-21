@@ -7,8 +7,8 @@ _Курована база: як робити яскраві анімації й
 - **id:** ma-001
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-11-21
+- **звірено:** так
 - **джерела:** [MDN — prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion), [WCAG 2.2 — 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html), [Apple HIG — Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
 
 **Правило.** Для великого руху (паралакс, масштабування на весь екран, переходи між сторінками) пиши запасний варіант у `@media (prefers-reduced-motion: reduce)`: прибери рух або заміни на плавну зміну прозорості; інформація не має залежати від руху.
@@ -17,7 +17,7 @@ _Курована база: як робити яскраві анімації й
 
 **Коли не застосовувати.** Невеликі зміни стану (підсвітка кнопки, індикатор завантаження) можна лишити; reduce означає менше руху, а не нуль анімацій.
 
-**Платформи.** Mobile web: iOS і Android мають системне налаштування «зменшити рух», яке браузер передає в медіа-запит.
+**Платформи.** Mobile web: iOS (Settings > Accessibility > Motion) і Android 9+ (Settings > Accessibility > Remove animations) мають системне налаштування, яке браузер передає в медіа-запит; за MDN — Baseline widely available з січня 2020.
 
 **Як перевірити.** У DevTools увімкни емуляцію `prefers-reduced-motion: reduce`: великі рухи зникають, сторінка залишається зрозумілою. Дизайн-аспект: mo-002 у designer-man.
 
