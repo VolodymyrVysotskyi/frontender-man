@@ -6,12 +6,12 @@ _Курована база. Формат — templates/principle.md. Лише р
 
 - **id:** js-001
 - **рівень:** B
-- **статус:** watch
-- **додано / перевірено:** 2026-11-10 / 2026-11-19
-- **звірено:** ні
-- **джерела:** [MDN — Reflow (глосарій)](https://developer.mozilla.org/en-US/docs/Glossary/Reflow)
+- **статус:** active
+- **додано / перевірено:** 2026-11-10 / 2026-11-24
+- **звірено:** так
+- **джерела:** [web.dev — Avoid large, complex layouts and layout thrashing](https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing) (Wagner, Lewis, Pollard; оновлено 2025-05-07), [MDN — Reflow (глосарій)](https://developer.mozilla.org/en-US/docs/Glossary/Reflow)
 
-**Правило.** Спочатку зчитуй усі геометричні властивості (`offsetHeight`, `getBoundingClientRect()`), потім записуй зміни; не чергуй читання й запис у циклі.
+**Правило.** Спочатку зчитуй усі геометричні властивості (`offsetHeight`, `offsetWidth`; повний перелік — у gist, на який посилається web.dev), потім записуй зміни; не чергуй читання й запис у циклі.
 
 **Чому.** Читання геометрії після запису змушує браузер негайно перерахувати layout. Повторювані цикли «запис-читання» дають багато зайвих reflow.
 
@@ -19,7 +19,7 @@ _Курована база. Формат — templates/principle.md. Лише р
 
 **Платформи.** Mobile web: зайві reflow коштують більше на слабкому процесорі.
 
-**Як перевірити.** У Performance-профілі цикл прокрутки або оновлення списку не містить серій «Forced reflow».
+**Як перевірити.** У Performance-профілі цикл прокрутки або оновлення списку не містить серій «Forced reflow» (інсайт DevTools «Forced reflow»); у полі — `forcedStyleAndLayoutDuration` у script attribution Long Animation Frames API.
 
 ### Динамічний import для розбиття коду
 
@@ -44,10 +44,10 @@ _Курована база. Формат — templates/principle.md. Лише р
 
 - **id:** js-003
 - **рівень:** B
-- **статус:** watch
-- **додано / перевірено:** 2026-11-10 / 2026-11-19
-- **звірено:** ні
-- **джерела:** [MDN — Progressive enhancement (глосарій)](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement)
+- **статус:** active
+- **додано / перевірено:** 2026-11-10 / 2026-11-24
+- **звірено:** так
+- **джерела:** [GOV.UK Service Manual — Building a robust frontend using progressive enhancement](https://www.gov.uk/service-manual/making-software/progressive-enhancement) (оновлено 2024-09-27), [MDN — Progressive enhancement (глосарій)](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement)
 
 **Правило.** Побудуй критичний шлях (перехід за посиланням, відправка форми) на HTML, а JavaScript додавай як покращення: `<a href>` замість `<div onclick>`, `<form action>` як запасний варіант.
 

@@ -45,9 +45,9 @@ _Курована база: як робити яскраві анімації й
 - **id:** ma-003
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-15
-- **звірено:** ні
-- **джерела:** [MDN — CSS scroll-driven animations](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations), [web.dev — New to the web platform in October 2026](https://web.dev/blog/web-platform-10-2026)
+- **додано / перевірено:** 2026-11-10 / 2026-11-24
+- **звірено:** так
+- **джерела:** [MDN — CSS scroll-driven animations](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations), [MDN — animation-timeline](https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline) (Baseline 2026, newly available з жовтня 2026), [web.dev — New to the web platform in October 2026](https://web.dev/blog/web-platform-10-2026), [Chrome for Developers — Animate elements on scroll with Scroll-driven animations](https://developer.chrome.com/docs/css-ui/scroll-driven-animations) (off main thread)
 
 **Правило.** Анімацію, привʼязану до прокрутки (поява елементів, індикатор прогресу, паралакс), роби через `animation-timeline: scroll()` або `view()`; запасний варіант — через `@supports` і статичний стан.
 
