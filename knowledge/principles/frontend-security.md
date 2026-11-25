@@ -26,9 +26,9 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** sec-002
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-15
-- **звірено:** ні
-- **джерела:** [MDN — Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy), [MDN — Trusted Types API](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API), [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+- **додано / перевірено:** 2026-11-10 / 2026-11-25
+- **звірено:** так
+- **джерела:** [MDN — Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy), [MDN — Content Security Policy (CSP), гайд](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), [MDN — Trusted Types API](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API), [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
 
 **Правило.** Віддавай заголовок `Content-Security-Policy` з явним переліком джерел скриптів і стилів; уникай `unsafe-inline` і `unsafe-eval`, а інлайн-скрипти заміняй на файли або nonce.
 
@@ -48,9 +48,9 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **тип:** міф
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
-- **джерела:** [OWASP — HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html), [MDN — HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies)
+- **додано / перевірено:** 2026-11-10 / 2026-11-25
+- **звірено:** так
+- **джерела:** [OWASP — HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html), [MDN — HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies)
 
 **Правило.** Не зберігай токени сесії або оновлення в `localStorage` чи `sessionStorage`; використовуй cookie з `HttpOnly`, `Secure` і `SameSite`, щоб скрипт не міг їх прочитати.
 

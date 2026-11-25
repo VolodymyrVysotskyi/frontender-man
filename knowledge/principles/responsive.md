@@ -6,12 +6,12 @@ _Курована база. Фокус — mobile web. Формат — template
 
 - **id:** rs-001
 - **рівень:** B
-- **статус:** watch
-- **додано / перевірено:** 2026-11-10 / 2026-11-13
-- **звірено:** ні
-- **джерела:** [MDN — Viewport meta tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Viewport_meta_tag), [WCAG 2.2 — 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)
+- **статус:** active
+- **додано / перевірено:** 2026-11-10 / 2026-11-25
+- **звірено:** так
+- **джерела:** [MDN — `<meta name="viewport">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport), [WCAG 2.2 — 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html), [Deque axe — meta-viewport](https://dequeuniversity.com/rules/axe/4.11/meta-viewport)
 
-**Правило.** Використовуй `<meta name="viewport" content="width=device-width, initial-scale=1">` і не став `maximum-scale=1` або `user-scalable=no`.
+**Правило.** Використовуй `<meta name="viewport" content="width=device-width">` (`initial-scale=1` — за потреби) і не став `user-scalable=no` чи `maximum-scale` менше 2; найкраще — не обмежувати масштаб зовсім.
 
 **Чому.** Без `width=device-width` мобільний браузер малює сторінку на ширині desktop і зменшує її. Блокування масштабу забороняє користувачу збільшити текст, що порушує вимоги до зміни розміру тексту.
 
@@ -19,9 +19,11 @@ _Курована база. Фокус — mobile web. Формат — template
 
 **Платформи.** Mobile web: специфічне правило для телефонів і планшетів; на десктопі мета-тег не впливає.
 
-**Як перевірити.** На телефоні подвійний тап або щипок збільшує текст; у HTML немає `user-scalable=no`.
+**Як перевірити.** На телефоні подвійний тап або щипок збільшує текст; у HTML немає `user-scalable=no`, а `maximum-scale` або відсутній, або ≥ 2 (axe-правило `meta-viewport`).
 
 **Примітка звірки 2026-11-13.** MDN прямо застерігає лише про `user-scalable=no` (шкодить людям зі слабким зором, WCAG вимагає масштабування ≥ 2×). Про `maximum-scale=1` сторінка шкоди не стверджує, а iOS10+ ігнорує його за замовчуванням. Сторінка WCAG 1.4.4 не згадує pinch-zoom напряму: лише що автор не має заважати масштабуванню. Формулювання правила щодо `maximum-scale` потребує іншого джерела або пом'якшення.
+
+**Примітка звірки 2026-11-25.** Додано джерело Deque axe `meta-viewport` (привʼязане до WCAG 1.4.4): прибрати `user-scalable="no"` і тримати `maximum-scale` не менше 2. MDN (остання зміна 2026-09-23) радить `width=device-width`, а `initial-scale=1` називає зазвичай зайвим — лише якщо переповнення змушує браузер зменшувати сторінку; також MDN пише, що WCAG вимагає щонайменше 2×, а добра практика — 5×. Правило пом'якшено під ці джерела, статус повернуто в active.
 
 ### Reflow на ширині 320 CSS px без горизонтального скролу
 
