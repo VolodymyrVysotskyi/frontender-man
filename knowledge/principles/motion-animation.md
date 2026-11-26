@@ -211,18 +211,18 @@ _Курована база: як робити яскраві анімації й
 
 **Як перевірити.** Елемент з'являється плавно при першому рендері без JS-прапорця; у браузері без підтримки з'являється одразу, без помилок.
 
-### SVG-трансформації на обгортці з transform-box: fill-box
+### SVG-трансформації з transform-box: fill-box
 
 - **id:** ma-012
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-13 / 2026-11-13
-- **звірено:** ні
-- **джерела:** [MDN — transform-box](https://developer.mozilla.org/en-US/docs/Web/CSS/transform-box)
+- **додано / перевірено:** 2026-11-13 / 2026-11-27
+- **звірено:** так
+- **джерела:** [MDN — transform-box](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform-box), [MDN — transform-origin](https://developer.mozilla.org/en-US/docs/Web/CSS/transform-origin)
 
-**Правило.** Обертання й масштаб елементів усередині SVG став на обгортку `<g>` з `transform-box: fill-box; transform-origin: center`.
+**Правило.** Обертання й масштаб елементів усередині SVG став з `transform-box: fill-box; transform-origin: center` — на сам анімований елемент або на його обгортку `<g>`.
 
-**Чому.** За замовчуванням `transform-origin` для SVG-елементів відраховується від системи координат усього SVG (view-box), тож іконка обертається навколо кута полотна. `fill-box` бере рамку самого елемента.
+**Чому.** Початкове значення `transform-box` — `view-box`, а `transform-origin` для SVG-елементів (крім кореневого `<svg>`) — `0 0`, тож іконка обертається навколо кута полотна. `fill-box` бере рамку самого елемента (object bounding box).
 
 **Коли не застосовувати.** Трансформації, які навмисно відраховуються від центру всього полотна.
 

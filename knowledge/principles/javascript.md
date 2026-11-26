@@ -83,9 +83,9 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** js-005
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-13 / 2026-11-13
-- **звірено:** ні
-- **джерела:** [MDN — Intl](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl)
+- **додано / перевірено:** 2026-11-13 / 2026-11-27
+- **звірено:** так
+- **джерела:** [MDN — Intl](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl), [MDN — Intl.RelativeTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat)
 
 **Правило.** Форматуй дати, час, числа, валюти й відносний час через `Intl.DateTimeFormat`, `Intl.NumberFormat`, `Intl.RelativeTimeFormat` з локаллю користувача, а не рядковими шаблонами.
 
