@@ -108,3 +108,164 @@ _Бібліотеки компонентів: як реалізовано й п�
 **Продуктивність.** Не перевіряв.
 
 **Звʼязок із принципами.** перехресно з designer-man/knowledge/libraries/kobra.md (lib-kobra-000).
+
+### shadcn/ui: код у проєкті, CLI, реєстр і Base UI
+
+- **id:** ref-cl-006
+- **категорія:** натхнення
+- **статус:** active
+- **додано / перевірено:** 2026-12-08 / 2026-11-22
+- **звірено:** так   (зведено з designer-man lib-shadcn-000…p05, звірених 2026-11-22; джерела сьогодні не перевідкривав)
+- **джерела:** [Introduction](https://ui.shadcn.com/docs), [Theming](https://ui.shadcn.com/docs/theming), [Changelog](https://ui.shadcn.com/docs/changelog), [GitHub](https://github.com/shadcn-ui/ui)
+
+**Правило.** Компонент копіюється в проєкт CLI і далі живе як твій код; тема — пари CSS-змінних `X` / `X-foreground` і один `--radius`.
+
+**Що подивитись.** Changelog 2026: CLI v4 (`--preset`, `init --base`), `shadcn apply --preset`, `shadcn eject`, реєстри з GitHub, Base UI як типова основа з липня 2026.
+
+**Як це зроблено.** Поведінку й ARIA дають примітиви (Base UI, Radix чи React Aria), shadcn — шар стилю й композиції. Частини компонента позначено `data-slot`. Публічний репозиторій із `registry.json` у корені вже є реєстром. RTL — прапорець `--rtl`, CLI міняє фізичні класи на логічні.
+
+**Доступність.** Залежить від обраного примітива; контраст — від пар токенів. Окремо не перевіряв.
+
+**Продуктивність.** Не перевіряв.
+
+**Ліцензія.** MIT.
+
+**Звʼязок із принципами.** перехресно з designer-man/knowledge/libraries/shadcn.md (lib-shadcn-000) і designer-man/knowledge/references/components.md (ref-comp-006).
+
+### Tailwind CSS v4: `@theme` як джерело утиліт
+
+- **id:** ref-cl-007
+- **категорія:** натхнення
+- **статус:** active
+- **додано / перевірено:** 2026-12-08 / 2026-11-22
+- **звірено:** так   (зведено з designer-man lib-tailwind-000…p04, звірених 2026-11-22; джерела сьогодні не перевідкривав)
+- **джерела:** [Theme variables](https://tailwindcss.com/docs/theme), [Adding custom styles](https://tailwindcss.com/docs/adding-custom-styles), [GitHub](https://github.com/tailwindlabs/tailwindcss)
+
+**Правило.** Змінна в `@theme` стає і CSS-змінною, і утилітами; звичайні змінні без утиліт — у `:root`.
+
+**Що подивитись.** Theme variables: неймспейси (`--color-*`, `--text-*`, `--spacing`, `--ease-*`, `--animate-*`), `@theme inline`, скидання неймспейсу (`--color-*: initial`).
+
+**Як це зроблено.** Конфіг у CSS: `@import "tailwindcss"` і блок `@theme`, без JS-конфіга. `@theme inline` потрібен, коли токен посилається на іншу змінну (роль теми). `@keyframes` у `@theme` потрапляють у CSS, лише якщо їх використовує якийсь `--animate-*`. Тему можна винести в окремий `theme.css` чи пакет. Версія на 2026-11-22 — v4.3.
+
+**Доступність.** Фреймворк сам її не дає й не забирає.
+
+**Продуктивність.** Не перевіряв.
+
+**Ліцензія.** MIT; перехід Tailwind Labs до Shopify (вересень 2026) ліцензію не змінив.
+
+**Звʼязок із принципами.** перехресно з designer-man/knowledge/libraries/tailwind.md (lib-tailwind-000) і designer-man/knowledge/references/components.md (ref-comp-007).
+
+### React Bits: чотири варіанти коду, shadcn-реєстр, Commons Clause
+
+- **id:** ref-cl-008
+- **категорія:** натхнення
+- **статус:** active
+- **додано / перевірено:** 2026-12-08 / 2026-12-08
+- **звірено:** так
+- **джерела:** [reactbits.dev](https://reactbits.dev/), [GitHub](https://github.com/DavidHDev/react-bits), [LICENSE](https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md)
+
+**Правило.** Роздавай компонент у кількох варіантах (JS / TS × CSS / Tailwind) через реєстр, а жестові компоненти будуй на пружинах з окремими параметрами на кожен рух і з гілкою для reduced-motion.
+
+**Що подивитись.** `src/content/Components/Stack/Stack.jsx` (кидок, нахил, `useReducedMotion`, клавіатура), `Lanyard/Lanyard.jsx` (власна симуляція мотузки, `matchMedia` reduce), `Dock/Dock.jsx`.
+
+**Як це зроблено.** Варіанти лежать у `src/content` (JS + CSS), `src/tailwind`, `src/ts-default`, `src/ts-tailwind`. Ставиться `npx shadcn@latest add @react-bits/<Name>-TS-TW` або через jsrepo; є shadcn MCP. Анімація — Motion (`motionValue`, `animate`, пружини `stiffness` / `damping`), WebGL-фони — three, ogl, react-three (у 107 з 223 компонентів).
+
+**Доступність.** Пошук за рядками в `src/content` (не аудит): reduced-motion — 210 з 223, `aria-`/`role=` — 201, клавіатура — 54. У Stack клавіатура є (стрілки вправо і вниз, Enter, Space), «назад» нема.
+
+**Продуктивність.** Не вимірював; 107 WebGL-компонентів — дорогі для mobile, брати лише з паузою поза екраном.
+
+**Ліцензія.** MIT + Commons Clause: використовувати в продуктах можна, продавати чи поширювати самі компоненти (і порти) — ні. Pro — окремо, не розбирав. У базу код не копіюємо.
+
+**Звʼязок із принципами.** ma-… (рух); перехресно з designer-man/knowledge/libraries/reactbits.md (lib-reactbits-000, p01, p02) і designer-man/knowledge/references/components.md (ref-comp-008).
+
+### Fancy Components: DOM-елементи як тіла matter-js
+
+- **id:** ref-cl-009
+- **категорія:** натхнення
+- **статус:** active
+- **додано / перевірено:** 2026-12-08 / 2026-12-08
+- **звірено:** так
+- **джерела:** [fancycomponents.dev](https://www.fancycomponents.dev/), [GitHub](https://github.com/danielpetho/fancy)
+
+**Правило.** Фізику для DOM роби так: рушій рахує тіла, а позиції пишуться в transform справжніх елементів, тож текст лишається в DOM і доступний.
+
+**Що подивитись.** `src/fancy/components/physics/gravity.tsx` (тіла з кола, прямокутника чи SVG-контуру, `MouseConstraint`), `blocks/drag-elements.tsx`.
+
+**Як це зроблено.** matter-js ^0.20; гравітація — вектор `{x, y}`; хапання — `Mouse` + `MouseConstraint`. Решта — Motion. Поширення — shadcn-реєстр.
+
+**Доступність.** reduced-motion — у 6 з 45 файлів компонентів, клавіатура — в 1; у gravity.tsx нема ні того, ні іншого.
+
+**Продуктивність.** Не вимірював; рушій працює в rAF постійно — зупиняти поза екраном.
+
+**Ліцензія.** MIT.
+
+**Звʼязок із принципами.** ma-… (рух); перехресно з designer-man/knowledge/libraries/fancy.md (lib-fancy-000, p01) і designer-man/knowledge/references/components.md (ref-comp-009).
+
+### Magic UI: shadcn-реєстр лендингових ефектів
+
+- **id:** ref-cl-010
+- **категорія:** натхнення
+- **статус:** watch
+- **додано / перевірено:** 2026-12-08 / 2026-12-08
+- **звірено:** так
+- **джерела:** [magicui.design](https://magicui.design/), [GitHub](https://github.com/magicuidesign/magicui)
+
+**Правило.** Реєстр із `AGENTS.md` і скілами в репозиторії — зразок того, як віддати бібліотеку агентам; самі ефекти здебільшого не для нашого стилю.
+
+**Що подивитись.** `AGENTS.md`, папка `skills`, `apps/www/registry/magicui` (81 файл компонента).
+
+**Як це зроблено.** React, TypeScript, Tailwind, Motion; монорепо на pnpm + turbo.
+
+**Доступність.** reduced-motion — у 9 з 81 файлу, `aria-`/`role=` — у 24, клавіатура — у 2.
+
+**Продуктивність.** Не вимірював; багато безкінечних анімацій (meteors, border-beam, particles).
+
+**Ліцензія.** MIT; Pro — окремо.
+
+**Звʼязок із принципами.** перехресно з designer-man/knowledge/libraries/magicui.md (lib-magicui-000).
+
+### Aceternity UI: копіювання і MCP, код закритий
+
+- **id:** ref-cl-011
+- **категорія:** натхнення
+- **статус:** watch
+- **додано / перевірено:** 2026-12-08 / 2026-12-08
+- **звірено:** так
+- **джерела:** [ui.aceternity.com](https://ui.aceternity.com/), [Pricing](https://ui.aceternity.com/pricing)
+
+**Правило.** Не брати як джерело коду: репозиторію нема, частина платна, a11y не перевірити.
+
+**Що подивитись.** Лише список Interactions як каталог назв.
+
+**Як це зроблено.** Next.js, React, Tailwind CSS, Framer Motion; копіювання вручну або через MCP.
+
+**Доступність.** Не перевірено.
+
+**Продуктивність.** Не перевірено.
+
+**Ліцензія.** Безкоштовні 100+ компонентів; платно — 1 рік 69, назавжди 99, команда  590 (ціни зі знижкою на 2026-12-08). Умов ліцензії не читав.
+
+**Звʼязок із принципами.** перехресно з designer-man/knowledge/libraries/aceternity.md (lib-aceternity-000).
+
+### 21st.dev: реєстр спільноти з промптами для агентів
+
+- **id:** ref-cl-012
+- **категорія:** натхнення
+- **статус:** watch
+- **додано / перевірено:** 2026-12-08 / 2026-12-08
+- **звірено:** так
+- **джерела:** [21st.dev](https://21st.dev/), [Community components](https://21st.dev/community/components)
+
+**Правило.** Використовуй як пошук: кожен знайдений компонент перевіряй на ліцензію автора, reduced-motion і клавіатуру, перш ніж брати.
+
+**Що подивитись.** Категорії Navigation, Forms, Galleries.
+
+**Як це зроблено.** Кожен компонент має автора, живе демо і копіюється як промпт для агента. Компонентів 12K, шаблонів 510, тем 1,1K (на 2026-12-08).
+
+**Доступність.** Різна, не перевірено.
+
+**Продуктивність.** Різна, не перевірено.
+
+**Ліцензія.** На рівні автора; не перевіряв.
+
+**Звʼязок із принципами.** перехресно з designer-man/knowledge/libraries/21st.md (lib-21st-000).

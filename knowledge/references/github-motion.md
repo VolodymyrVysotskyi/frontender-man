@@ -28,7 +28,7 @@ _Референси з GitHub: популярні бібліотеки анім�
 - **id:** ref-gh-002
 - **категорія:** натхнення
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
+- **додано / перевірено:** 2026-11-10 / 2026-12-08
 - **звірено:** так
 - **джерела:** [motiondivision/motion](https://github.com/motiondivision/motion)
 
@@ -38,7 +38,7 @@ _Референси з GitHub: популярні бібліотеки анім�
 
 **Як це зроблено.** Гібрид JS + нативні API для GPU-прискорення; для React, Vue і чистого JS.
 
-**Доступність.** README про `prefers-reduced-motion` і доступність не згадує; додавай сам (ma-001).
+**Доступність.** README про `prefers-reduced-motion` не згадує, але в коді є (перевірено 2026-12-08 у клоні `main`, пакет `motion` 15.0.2): хук `useReducedMotion` (`packages/framer-motion/src/utils/reduced-motion/use-reduced-motion.ts`) і параметр `reducedMotion` у `MotionConfig`. Вмикати їх треба самому; без цього анімації йдуть і при reduce (ma-001).
 
 **Продуктивність.** Заявлено «120fps, GPU-accelerated» і малий розмір; незалежних вимірювань на сторінці немає. Ліцензія MIT, 35.0 тис. зірок. Частина README присвячена платним Motion+ і Motion Studio.
 
