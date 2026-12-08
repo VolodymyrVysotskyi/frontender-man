@@ -7,8 +7,8 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** sec-001
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-10
-- **звірено:** ні
+- **додано / перевірено:** 2026-11-10 / 2026-12-02
+- **звірено:** так
 - **джерела:** [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
 
 **Правило.** Текст від користувача або з API вставляй через `textContent` або фреймворкову екранізацію; `innerHTML`, `dangerouslySetInnerHTML` і `eval` використовуй лише з перевіреним санітизованим вмістом.
