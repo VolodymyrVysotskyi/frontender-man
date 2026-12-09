@@ -20,7 +20,7 @@
 knowledge/
   inbox/        сирі щоденні дайджести (нічого не видаляємо)
   principles/   курована база: одна тема — один файл
-  references/   референси «натхнення» (сайти з анімаціями), без рівня A/B/C
+  references/   референси «натхнення» (сайти з анімаціями, бібліотеки компонентів: component-libraries.md), без рівня A/B/C
   checks/       перевірки для ревʼю коду (тема frontend-review): спершу candidates.md
   sources/      перелік джерел і їх рівень довіри
 viewer/         HTML-вʼювер бази (build.py → index.html)
