@@ -1,37 +1,37 @@
 # Frontender Man
 
-Незалежний фронтенд-агент, який росте з живої бази знань. Фокус — mobile web; аудиторія — фронтендери і дизайнери, які передають макети в код (handoff).
+An independent frontend agent that grows from a living knowledge base. Focus: mobile web; audience: frontend developers and designers who hand designs over to code (handoff).
 
-**Ідея:** щодня збираємо свіжі знання про фронтенд → відбираємо найкращі практики → перетворюємо їх на правила й чеклісти → з них збираємо агента, який вміє ревʼювати реалізацію, радити щодо коду й перекладати макет у компоненти.
+**Idea:** every day we collect fresh knowledge about frontend → select the best practices → turn them into rules and checklists → build an agent from them that can review an implementation, advise on code and translate a design into components.
 
-Спільна частина з [Designer Man](../designer-man/README.md): правила роботи, формат записів, рівні доказовості, вʼювер. Практики з UX і дизайну не дублюються — стоять посилання.
+Shared with [Designer Man](https://github.com/VolodymyrVysotskyi/designer-man): working rules, entry format, levels of evidence, the viewer. UX and design practices are not duplicated here; we link to them instead.
 
-## Як це працює
+## How it works
 
 ```
-джерела ──► knowledge/inbox/  ──►  knowledge/principles/  ──►  agent/
- (щодня)    сирі нотатки дня       відібрані практики          системний промпт,
-            /daily-digest          /curate (щотижня)           скіли, евали
+sources ──► knowledge/inbox/  ──►  knowledge/principles/  ──►  agent/
+ (daily)    raw daily notes        curated practices           system prompt,
+            /daily-digest          /curate (weekly)            skills, evals
 ```
 
-## Структура
+## Structure
 
 ```
 knowledge/
-  inbox/        сирі щоденні дайджести (нічого не видаляємо)
-  principles/   курована база: одна тема — один файл
-  references/   референси «натхнення» (сайти з анімаціями), без рівня A/B/C
-  checks/       перевірки для ревʼю коду (тема frontend-review): спершу candidates.md
-  sources/      перелік джерел і їх рівень довіри
-viewer/         HTML-вʼювер бази (build.py → index.html)
-agent/          агент: скіли (review-motion, review-interface), tools/, евали
-templates/      шаблони записів
-ROADMAP.md      план робіт
+  inbox/        raw daily digests (nothing is deleted)
+  principles/   curated base: one topic per file
+  references/   "inspiration" references (sites with animation), no A/B/C level
+  checks/       checks for code review (topic frontend-review): candidates.md first
+  sources/      list of sources and how much we trust them
+viewer/         HTML viewer for the base (build.py → index.html)
+agent/          the agent: skills (review-motion, review-interface), tools/, evals
+templates/      entry templates
+ROADMAP.md      work plan
 ```
 
-## Вʼювер
+## Viewer
 
 ```bash
-python3 viewer/build.py   # перезібрати після змін у knowledge/
-open viewer/index.html    # відкрити
+python3 viewer/build.py   # rebuild after changes in knowledge/
+open viewer/index.html    # open
 ```
