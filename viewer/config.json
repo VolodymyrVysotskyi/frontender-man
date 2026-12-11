@@ -1,13 +1,13 @@
 {
   "name": "Frontender Man",
-  "tagline": "база знань з фронтенду",
+  "tagline": "frontend knowledge base",
   "theme_key": "dm-theme",
-  "search_placeholder": "Пошук: практика, перевірка, id…",
+  "search_placeholder": "Search: practice, check, id…",
   "search_example": "ma-008",
   "levels": {
-    "A": "Дослідження / дані",
-    "B": "Консенсус індустрії",
-    "C": "Думка / тренд"
+    "A": "Research / data",
+    "B": "Industry consensus",
+    "C": "Opinion / trend"
   },
   "practice_kinds": [
     "foundation",
@@ -16,7 +16,7 @@
   "sections": [
     {
       "kind": "foundation",
-      "label": "Фундамент",
+      "label": "Foundation",
       "dir": "principles",
       "slugs": [
         "browser-model",
@@ -29,7 +29,7 @@
     },
     {
       "kind": "topic",
-      "label": "Теми",
+      "label": "Topics",
       "dir": "principles",
       "exclude": [
         "browser-model",
@@ -42,37 +42,37 @@
     },
     {
       "kind": "checks",
-      "label": "Перевірки",
+      "label": "Checks",
       "dir": "checks"
     },
     {
       "kind": "references",
-      "label": "Референси",
+      "label": "References",
       "dir": "references"
     }
   ],
   "inbox": {
     "summary_heading": "Головне за день",
-    "empty": "Рутина «Frontender Man — щоденний дайджест» запускається щодня близько 9:00."
+    "empty": "The “Frontender Man — daily digest” routine runs every day at about 9:00."
   },
   "texts": {
-    "topic_empty": "Практики з'являться тут після щотижневої курації: рутина збирає знахідки в Inbox, а в неділю переносить підтверджені (рівні A і B) у цю тему."
+    "topic_empty": "Practices appear here after the weekly curation: the routine collects findings in the Inbox and on Sundays moves the confirmed ones (levels A and B) into this topic."
   },
   "docs": [
     {
       "path": "knowledge/sources/sources.md",
       "slug": "sources",
-      "title": "Джерела"
+      "title": "Sources"
     },
     {
       "path": "agent/README.md",
       "slug": "agent",
-      "title": "Агент і скіли"
+      "title": "Agent and skills"
     },
     {
       "path": "knowledge/CURATION_LOG.md",
       "slug": "curation",
-      "title": "Журнал курації"
+      "title": "Curation log"
     },
     {
       "path": "ROADMAP.md",
@@ -82,7 +82,7 @@
     {
       "path": "README.md",
       "slug": "about",
-      "title": "Про проєкт"
+      "title": "About"
     }
   ],
   "core_master": "../designer-man"

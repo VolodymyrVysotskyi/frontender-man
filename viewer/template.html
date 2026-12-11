@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..900;1,400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <style>
-/* Спільне ядро вʼювера менів: правити лише в designer-man, далі viewer/sync.py. Формат — viewer/FORMAT.md */
-/* Токени — з палітр snow / harbour портфоліо volodya-portfolio.vercel.app */
+/* Shared viewer core of the men: edit only in designer-man, then viewer/sync.py. Format: viewer/FORMAT.md */
+/* Tokens come from the snow / harbour palettes of volodya-portfolio.vercel.app */
 :root {
   --ground: #F1F0F4; --surface: #E3E1E9; --line: #D3D0DC;
   --text: #1C1C20; --text2: #4A4A52; --ink: #1C1C20; --on-ink: #F1F0F4;
@@ -131,7 +131,7 @@ main:focus { outline: none; }
 .md th, .md td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .md tr:last-child td { border-bottom: 0; }
 
-/* ── Home stripes (як секції портфоліо) ─ */
+/* ── Home stripes (like the portfolio sections) ─ */
 .page.home { max-width: none; padding-top: 0; padding-left: 0; padding-right: 0; }
 .home-in { padding: 0 var(--pad); max-width: 920px; }
 .stripes { margin: 0; }
@@ -187,7 +187,7 @@ main:focus { outline: none; }
 .check-l { display: block; margin-bottom: 4px; }
 .e-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 13px; }
 
-/* Рівень доказовості: літера + форма, не лише колір (WCAG 1.4.1) */
+/* Level of evidence: letter + shape, not colour alone (WCAG 1.4.1) */
 .lvl { width: 24px; height: 24px; display: inline-grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; }
 .lvl-A { background: var(--ink); color: var(--on-ink); }
 .lvl-B { border: 1.5px solid var(--text); }
@@ -214,7 +214,7 @@ mark { background: var(--mark); color: inherit; box-shadow: 0 0 0 2px var(--mark
 .rev-list a { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
 .rev-list b { font-size: 32px; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 
-/* ── Hover лише для точного вказівника: на сенсорі hover «залипає» після дотику ── */
+/* ── Hover only for fine pointers: on touch, hover sticks after a tap ── */
 @media (hover: hover) and (pointer: fine) {
   a:hover { text-decoration-thickness: 2px; }
   .sb a:hover { background: var(--surface); }
@@ -224,7 +224,7 @@ mark { background: var(--mark); color: inherit; box-shadow: 0 0 0 2px var(--mark
   .rev-list a:hover .rt { text-decoration: underline; }
 }
 
-/* ── Сенсорні екрани: цілі 44px і шрифт полів 16px (iOS не збільшує сторінку) ── */
+/* ── Touch screens: 44px targets and 16px field text (iOS does not zoom the page) ── */
 @media (pointer: coarse) {
   .menu-btn, .theme { min-height: 44px; min-width: 44px; }
   .sb a { min-height: 44px; align-items: center; }
@@ -257,7 +257,7 @@ mark { background: var(--mark); color: inherit; box-shadow: 0 0 0 2px var(--mark
   .search input { padding-right: 14px; }
 }
 @media (max-width: 600px) {
-  /* Позначки (поріг, серйозність, рівень) — під заголовком, щоб не стискати його */
+  /* Badges (threshold, severity, level) go under the title so they do not squeeze it */
   .entry > button { grid-template-columns: minmax(0, 1fr); }
   .e-meta { grid-column: 1; grid-row: auto; flex-wrap: wrap; margin-top: 6px; }
   .rev-list a { grid-template-columns: 56px minmax(0, 1fr); }
@@ -269,24 +269,24 @@ mark { background: var(--mark); color: inherit; box-shadow: 0 0 0 2px var(--mark
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; } }
 
-/* ── Розширення бази (viewer/extension.html) ── */
+/* ── Base extension (viewer/extension.html) ── */
 /*__EXT_CSS__*/
 </style>
 </head>
 <body>
-<a class="sr skip" href="#main">До змісту</a>
+<a class="sr skip" href="#main">Skip to content</a>
 <header class="hd">
-  <button class="menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false">Зміст</button>
+  <button class="menu-btn" id="menuBtn" aria-controls="sidebar" aria-expanded="false">Contents</button>
   <a class="nm label" href="#/" translate="no">__NAME__</a>
   <div class="search" role="search">
-    <label class="sr" for="q">Пошук по базі</label>
-    <input id="q" type="search" placeholder="Пошук: тема, практика, id…" autocomplete="off" spellcheck="false">
+    <label class="sr" for="q">Search the base</label>
+    <input id="q" type="search" placeholder="Search: topic, practice, id…" autocomplete="off" spellcheck="false">
     <kbd aria-hidden="true">/</kbd>
   </div>
-  <button class="theme" id="themeBtn" aria-label="Перемкнути тему"><span aria-hidden="true"></span></button>
+  <button class="theme" id="themeBtn" aria-label="Toggle theme"><span aria-hidden="true"></span></button>
 </header>
 <div class="app">
-  <nav class="sb" id="sidebar" aria-label="Розділи бази"></nav>
+  <nav class="sb" id="sidebar" aria-label="Sections"></nav>
   <div class="scrim" id="scrim" aria-hidden="true"></div>
   <main id="main" tabindex="-1"></main>
 </div>
@@ -297,21 +297,19 @@ const DATA = /*__DATA__*/null;
 const C = DATA.config;
 const NAME = C.name;
 
-const LEVEL = C.levels || { A: "Дослідження / дані", B: "Консенсус індустрії", C: "Думка / тренд" };
-const STATUS = { active: "активна", watch: "спостерігаємо", deprecated: "застаріла" };
-const SEV = { critical: "критично", major: "суттєво", minor: "дрібно", polish: "шліфування" };
-const NOUN = { checks: ["перевірка", "перевірки", "перевірок"], references: ["референс", "референси", "референсів"] };
-const noun = (kind, n) => plural(n, ...(NOUN[kind] || ["практика", "практики", "практик"]));
-const KIND_TIP = { "поріг": "Поріг: свідомо порушити не можна, провал — Block", "ремесло": "Ремесло: окремий бал якості виконання" };
+const LEVEL = C.levels || { A: "Research / data", B: "Industry consensus", C: "Opinion / trend" };
+const STATUS = { active: "active", watch: "watching", deprecated: "deprecated" };
+const SEV = { critical: "critical", major: "major", minor: "minor", polish: "polish" };
+const NOUN = { checks: ["check", "checks", "checks"], references: ["reference", "references", "references"] };
+const noun = (kind, n) => plural(n, ...(NOUN[kind] || ["practice", "practices", "practices"]));
+const KIND_TIP = { "поріг": "Threshold: must not be broken on purpose; a failure means Block", "ремесло": "Craft: a separate score for quality of execution" };
+const KIND_LABEL = { "поріг": "threshold", "ремесло": "craft" };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const plural = (n, one, few, many) => {
-  const m10 = n % 10, m100 = n % 100;
-  return n + " " + (m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many);
-};
+const plural = (n, one, few, many) => n + " " + (n === 1 ? one : many);
 const announce = msg => { const l = $("#live"); l.textContent = ""; setTimeout(() => { l.textContent = msg; }, 50); };
 
-/* Розширення реєструють тут свої сторінки, пункти меню і смуги головної */
+/* Extensions register their pages, menu items and home stripes here */
 const EXT = { routes: {}, nav: [], stripes: [] };
 
 /* ── Markdown ───────────────────────── */
@@ -329,7 +327,7 @@ function mdInline(src) {
   return window.marked ? marked.parseInline(src || "").replace(/<a /g, '<a target="_blank" rel="noopener" ') : esc(src);
 }
 
-/* ── Індекс ─────────────────────────── */
+/* ── Index ──────────────────────────── */
 const SECTIONS = C.sections || [];
 const sectionOf = kind => SECTIONS.find(s => s.kind === kind);
 const ENTRIES = DATA.topics.flatMap(t => t.entries.map(e => ({ ...e, topic: t })));
@@ -340,7 +338,7 @@ const levelCount = l => PRACTICES.filter(e => e.level === l).length;
 const REVIEWS = DATA.reviews || [];
 const showReviews = sec => sec?.reviews && !DATA.public;
 
-/* ── Сайдбар ───────────────────────── */
+/* ── Sidebar ───────────────────────── */
 function navLink(current) {
   return (href, label, n, key) => {
     const empty = n === 0;
@@ -353,20 +351,20 @@ function renderSidebar(current) {
   const tl = kind => DATA.topics.filter(t => t.kind === kind)
     .map(t => link(`#/t/${t.slug}`, t.title, t.entries.length || (t.intro_md.length > 200 ? null : 0), "t/" + t.slug)).join("");
   const groups = SECTIONS.map(s => {
-    const items = (showReviews(s) ? link("#/reviews", "Усі ревʼю", REVIEWS.length, "reviews") : "") + tl(s.kind);
-    return items ? `<div><h2 class="label">${esc(showReviews(s) ? "Ревʼю" : s.label)}</h2><ul>${items}</ul></div>` : "";
+    const items = (showReviews(s) ? link("#/reviews", "All reviews", REVIEWS.length, "reviews") : "") + tl(s.kind);
+    return items ? `<div><h2 class="label">${esc(showReviews(s) ? "Reviews" : s.label)}</h2><ul>${items}</ul></div>` : "";
   }).join("");
   $("#sidebar").innerHTML = `
-    <div><h2 class="label">Огляд</h2><ul>${link("#/", "Головна", null, "")}</ul></div>
+    <div><h2 class="label">Overview</h2><ul>${link("#/", "Home", null, "")}</ul></div>
     ${groups}
-    <div><h2 class="label">Щоденник</h2><ul>${link("#/inbox", "Inbox", DATA.inbox.length, "inbox")}${EXT.nav.map(f => f(link)).join("")}</ul></div>
-    <div><h2 class="label">Проєкт</h2><ul>${DATA.docs.map(d => link(`#/d/${d.slug}`, d.title, null, "d/" + d.slug)).join("")}</ul></div>
-    <div class="legend" aria-label="Рівні доказовості">
+    <div><h2 class="label">Journal</h2><ul>${link("#/inbox", "Inbox", DATA.inbox.length, "inbox")}${EXT.nav.map(f => f(link)).join("")}</ul></div>
+    <div><h2 class="label">Project</h2><ul>${DATA.docs.map(d => link(`#/d/${d.slug}`, d.title, null, "d/" + d.slug)).join("")}</ul></div>
+    <div class="legend" aria-label="Levels of evidence">
       ${["A", "B", "C"].map(l => `<div><span class="lvl lvl-${l}" aria-hidden="true">${l}</span>${esc(LEVEL[l])}</div>`).join("")}
     </div>`;
 }
 
-/* ── Сторінки ───────────────────────── */
+/* ── Pages ─────────────────────────── */
 function pageHome() {
   const last = DATA.inbox[0];
   const stripe = (href, title, text) => `<a class="stripe" href="${href}"><div class="display">${esc(title)}</div><p>${text}</p></a>`;
@@ -374,25 +372,25 @@ function pageHome() {
     const ts = DATA.topics.filter(t => t.kind === s.kind);
     if (!ts.length) return "";
     const filled = ts.filter(t => t.entries.length), empty = ts.filter(t => !t.entries.length);
-    const text = s.home.text === "@list" ? ts.map(t => `${esc(t.title)} (${t.entries.length || "огляд"})`).join(" · ")
-      : s.home.text === "@fill" ? `${filled.length ? `${filled.length} заповнено, ` : ""}${empty.length} ${esc(s.home.pending || "чекають на курацію")}`
+    const text = s.home.text === "@list" ? ts.map(t => `${esc(t.title)} (${t.entries.length || "overview"})`).join(" · ")
+      : s.home.text === "@fill" ? `${filled.length ? `${filled.length} filled, ` : ""}${empty.length} ${esc(s.home.pending || "awaiting curation")}`
       : esc(s.home.text || "");
     return stripe(`#/t/${(filled[0] || ts[0]).slug}`, s.home.title || s.label, text);
   }).join("");
-  const inboxText = last ? `Останній дайджест: ${esc(last.title || last.date)}` : esc(C.inbox?.home_empty || "Перший дайджест з'явиться після запуску рутини");
+  const inboxText = last ? `Latest digest: ${esc(last.title || last.date)}` : esc(C.inbox?.home_empty || "The first digest appears after the routine runs");
   return `
-    <h1 class="sr">${esc(NAME)} — ${esc(C.tagline || "база знань")}</h1>
+    <h1 class="sr">${esc(NAME)} — ${esc(C.tagline || "knowledge base")}</h1>
     <div class="stripes">
       ${sectionStripes}
       ${stripe("#/inbox", "Inbox", inboxText)}
-      ${DATA.docs.some(d => d.slug === "sources") ? stripe("#/d/sources", "Джерела", "Кому довіряємо і чому") : ""}
+      ${DATA.docs.some(d => d.slug === "sources") ? stripe("#/d/sources", "Sources", "Whom we trust and why") : ""}
       ${EXT.stripes.map(f => f(stripe)).join("")}
     </div>
     <div class="home-in"><div class="stats" role="list">
-      <div class="stat" role="listitem"><b>${PRACTICES.length}</b><span>практик у базі</span></div>
-      ${["A", "B", "C"].map(l => `<div class="stat" role="listitem"><b>${levelCount(l)}</b><span>рівень ${l} — ${esc(LEVEL[l].toLowerCase())}</span></div>`).join("")}
+      <div class="stat" role="listitem"><b>${PRACTICES.length}</b><span>practices in the base</span></div>
+      ${["A", "B", "C"].map(l => `<div class="stat" role="listitem"><b>${levelCount(l)}</b><span>level ${l} — ${esc(LEVEL[l].toLowerCase())}</span></div>`).join("")}
     </div>
-    <p class="foot">Зібрано ${esc(DATA.built)} · оновлюється командою <code translate="no">python3 viewer/build.py</code></p></div>`;
+    <p class="foot">Built ${esc(DATA.built)} · rebuilt with <code translate="no">python3 viewer/build.py</code></p></div>`;
 }
 
 const state = { level: "all", status: "all", open: new Set() };
@@ -404,12 +402,12 @@ function entryHTML(e, q) {
     <button aria-expanded="${open}" aria-controls="b-${esc(e.id)}" data-id="${esc(e.id)}">
       <span class="e-title">${hl(e.title)}</span>
       <span class="e-meta">
-        ${e.myth ? `<span class="st st-strong">міф</span>` : ""}
-        ${e.unverified ? `<span class="st" title="Записано з памʼяті; джерела й цифри звірить рутина">не звірено</span>` : ""}
-        ${e.kind ? `<span class="st st-strong" title="${esc(KIND_TIP[e.kind] || "")}">${esc(e.kind)}</span>` : ""}
+        ${e.myth ? `<span class="st st-strong">myth</span>` : ""}
+        ${e.unverified ? `<span class="st" title="Written from memory; the routine will verify sources and numbers">unverified</span>` : ""}
+        ${e.kind ? `<span class="st st-strong" title="${esc(KIND_TIP[e.kind] || "")}">${esc(KIND_LABEL[e.kind] || e.kind)}</span>` : ""}
         ${e.severity ? `<span class="sev sev-${e.severity}">${SEV[e.severity]}</span>` : ""}
         ${e.status !== "active" ? `<span class="st st-${e.status}">${STATUS[e.status]}</span>` : ""}
-        ${e.level ? `<span class="lvl lvl-${e.level}" title="Рівень ${e.level}: ${esc(LEVEL[e.level])}"><span class="sr">Рівень </span>${e.level}</span>` : ""}
+        ${e.level ? `<span class="lvl lvl-${e.level}" title="Level ${e.level}: ${esc(LEVEL[e.level])}"><span class="sr">Level </span>${e.level}</span>` : ""}
         <span class="chev" aria-hidden="true"></span>
       </span>
       ${e.summary ? `<span class="e-sum">${hl(e.summary)}</span>` : ""}
@@ -421,19 +419,19 @@ function entryHTML(e, q) {
 function entryBody(e) {
   const facts = [
     `<span>id <b translate="no">${esc(e.id)}</b></span>`,
-    e.level ? `<span>рівень <b>${e.level}</b> · ${esc(LEVEL[e.level].toLowerCase())}</span>` : "",
-    `<span>статус <b>${STATUS[e.status]}</b></span>`,
-    e.checked ? `<span>перевірено <b>${esc(e.checked)}</b></span>` : "",
+    e.level ? `<span>level <b>${e.level}</b> · ${esc(LEVEL[e.level].toLowerCase())}</span>` : "",
+    `<span>status <b>${STATUS[e.status]}</b></span>`,
+    e.checked ? `<span>checked <b>${esc(e.checked)}</b></span>` : "",
   ].join("");
-  // Блок «Перевірка» — головний інструмент агента, виносимо візуально
+  // The check block is the agent's main tool, so it is set apart visually
   const body = md(e.body_md).replace(
     /<(p|li)><strong>(Перевірка|Як перевірити)\.<\/strong>\s*([\s\S]*?)<\/\1>/g,
-    (_, tag, label, rest) => `<${tag}><div class="check"><span class="label check-l">${label}</span>${rest}</div></${tag}>`
+    (_, tag, label, rest) => `<${tag}><div class="check"><span class="label check-l">${label === "Перевірка" || label === "Як перевірити" ? "How to check" : label}</span>${rest}</div></${tag}>`
   );
   return `<div class="e-facts">${facts}</div>
     <div class="md">${body}</div>
-    ${e.sources_md ? `<p class="muted" style="font-size:14px;margin:12px 0 0"><b style="color:var(--text)">Джерела:</b> ${mdInline(e.sources_md)}</p>` : ""}
-    <div class="e-actions"><button class="linkbtn" style="margin:0" data-copy="${esc(e.topic?.slug || "")}/${esc(e.id)}">Скопіювати посилання</button></div>`;
+    ${e.sources_md ? `<p class="muted" style="font-size:14px;margin:12px 0 0"><b style="color:var(--text)">Sources:</b> ${mdInline(e.sources_md)}</p>` : ""}
+    <div class="e-actions"><button class="linkbtn" style="margin:0" data-copy="${esc(e.topic?.slug || "")}/${esc(e.id)}">Copy link</button></div>`;
 }
 
 function pageTopic(slug, focusId) {
@@ -453,13 +451,13 @@ function pageTopic(slug, focusId) {
       return head + entryHTML({ ...e, topic: t });
     }).join("");
   }
-  const seg = (name, values, labels) => values.length > 1 ? `<div class="seg" role="group" aria-label="${name === "level" ? "Рівень" : "Статус"}">
-      ${["all", ...values].map(v => `<button data-f="${name}" data-v="${v}" aria-pressed="${state[name] === v}">${v === "all" ? "Усі" : labels(v)}</button>`).join("")}</div>` : "";
-  const crumb = t.kind === "inbox" ? "Inbox" : sectionOf(t.kind)?.label || "Теми";
+  const seg = (name, values, labels) => values.length > 1 ? `<div class="seg" role="group" aria-label="${name === "level" ? "Level" : "Status"}">
+      ${["all", ...values].map(v => `<button data-f="${name}" data-v="${v}" aria-pressed="${state[name] === v}">${v === "all" ? "All" : labels(v)}</button>`).join("")}</div>` : "";
+  const crumb = t.kind === "inbox" ? "Inbox" : sectionOf(t.kind)?.label || "Topics";
   route.announce = t.entries.length ? noun(t.kind, list.length) : "";
 
   return `
-    <div class="crumb"><a href="#/">Головна</a> / ${esc(crumb)}</div>
+    <div class="crumb"><a href="#/">Home</a> / ${esc(crumb)}</div>
     <h1 class="display">${esc(t.title)}</h1>
     ${t.intro_md ? `<div class="md measure intro">${md(t.intro_md)}</div>` : ""}
     ${t.entries.length ? `
@@ -467,35 +465,35 @@ function pageTopic(slug, focusId) {
         ${seg("level", levels, v => v)}
         ${seg("status", statuses, v => STATUS[v])}
         <span class="count">${noun(t.kind, list.length)}</span>
-        <button class="linkbtn" data-toggle-all>${list.every(e => state.open.has(e.id)) ? "Згорнути все" : "Розгорнути все"}</button>
+        <button class="linkbtn" data-toggle-all>${list.every(e => state.open.has(e.id)) ? "Collapse all" : "Expand all"}</button>
       </div>
-      ${list.length ? `<ul class="entries">${groups}</ul>` : `<div class="empty-state"><h2>Нічого не знайдено</h2><p class="muted">Жодна практика не відповідає фільтрам. <button class="linkbtn" style="margin:0" data-reset>Скинути фільтри</button></p></div>`}`
+      ${list.length ? `<ul class="entries">${groups}</ul>` : `<div class="empty-state"><h2>Nothing found</h2><p class="muted">No practice matches the filters. <button class="linkbtn" style="margin:0" data-reset>Reset filters</button></p></div>`}`
     : !t.intro_md || t.intro_md.length < 200 ? `
-      <div class="empty-state"><h2>Тема ще порожня</h2>
-        <p class="muted">${esc(C.texts?.topic_empty || "Практики з'являться тут після курації: рутина збирає знахідки в Inbox, а підтверджені (рівні A і B) переносить у цю тему.")}</p>
-        <p><a href="#/inbox">Подивитись Inbox →</a></p></div>` : ""}`;
+      <div class="empty-state"><h2>This topic is empty so far</h2>
+        <p class="muted">${esc(C.texts?.topic_empty || "Practices appear here after curation: the routine collects findings in the Inbox and moves the confirmed ones (levels A and B) into this topic.")}</p>
+        <p><a href="#/inbox">See the Inbox →</a></p></div>` : ""}`;
 }
 
 function pageInbox(date) {
   if (date) {
     const d = DATA.inbox.find(x => x.date === date);
     if (!d) return pageMissing();
-    return `<div class="crumb"><a href="#/">Головна</a> / <a href="#/inbox">Inbox</a></div>
+    return `<div class="crumb"><a href="#/">Home</a> / <a href="#/inbox">Inbox</a></div>
       <h1 class="display" style="font-size:clamp(40px,7vw,88px)">${esc(d.title || d.date)}</h1>
       <div class="md measure intro">${md(d.md)}</div>`;
   }
-  return `<div class="crumb"><a href="#/">Головна</a></div>
+  return `<div class="crumb"><a href="#/">Home</a></div>
     <h1 class="display">Inbox</h1>
-    <p class="lead measure">${esc(C.inbox?.lead || "Сирі щоденні дайджести. Їх не редагуємо — найкраще звідси переходить у теми під час курації.")}</p>
+    <p class="lead measure">${esc(C.inbox?.lead || "Raw daily digests. We do not edit them; the best of them moves into topics during curation.")}</p>
     ${DATA.inbox.length ? `<ul class="inbox-list">${DATA.inbox.map(d =>
       `<li><a href="#/inbox/${d.date}"><span>${esc(d.title || d.date)}</span><span class="muted" style="font-weight:400;text-align:right">${esc((d.note || "").slice(0, 90))}</span></a></li>`).join("")}</ul>`
-    : `<div class="empty-state"><h2>Ще жодного дайджесту</h2><p class="muted">${esc(C.inbox?.empty || "Дайджести з'являться після запуску рутини.")} Після змін перезбери вʼювер: <code translate="no">python3 viewer/build.py</code>.</p></div>`}`;
+    : `<div class="empty-state"><h2>No digests yet</h2><p class="muted">${esc(C.inbox?.empty || "Digests appear after the routine runs.")} After changes, rebuild the viewer: <code translate="no">python3 viewer/build.py</code>.</p></div>`}`;
 }
 
 function pageDoc(slug) {
   const d = DATA.docs.find(x => x.slug === slug);
   if (!d) return pageMissing();
-  return `<div class="crumb"><a href="#/">Головна</a> / Проєкт</div>
+  return `<div class="crumb"><a href="#/">Home</a> / Project</div>
     <h1 class="display" style="font-size:clamp(40px,7vw,88px)">${esc(d.title)}</h1>
     <div class="md measure intro">${md(d.md)}</div>`;
 }
@@ -515,30 +513,30 @@ function pageSearch(q) {
   const res = ENTRIES.filter(hit).sort((a, b) => score(b) - score(a));
   const byTopic = {};
   res.forEach(e => (byTopic[e.topic.slug] ||= []).push(e));
-  route.announce = plural(res.length, "результат", "результати", "результатів");
-  return `<h1 class="sr">Результати пошуку</h1>
-    <p class="results-h">${plural(res.length, "результат", "результати", "результатів")} для «${esc(q)}»</p>
+  route.announce = plural(res.length, "result", "results", "results");
+  return `<h1 class="sr">Search results</h1>
+    <p class="results-h">${plural(res.length, "result", "results", "results")} for “${esc(q)}”</p>
     ${res.length ? Object.entries(byTopic).map(([slug, es]) => `
       <h2 class="label group-h"><a href="#/t/${slug}" style="text-decoration:none">${esc(topicBySlug[slug].title)}</a></h2>
       <ul class="entries">${es.map(e => entryHTML(e, q)).join("")}</ul>`).join("")
-    : `<div class="empty-state"><h2>Нічого не знайдено</h2><p class="muted">Спробуй інше слово або id (наприклад, <code translate="no">${esc(C.search_example || "id-001")}</code>). Пошук іде по назвах, правилах, тексті й джерелах.</p></div>`}`;
+    : `<div class="empty-state"><h2>Nothing found</h2><p class="muted">Try another word or an id (for example, <code translate="no">${esc(C.search_example || "id-001")}</code>). Search covers titles, rules, text and sources.</p></div>`}`;
 }
 
 function pageReviews() {
-  return `<div class="crumb"><a href="#/">Головна</a></div>
-    <h1 class="display">Ревʼю</h1>
-    <p class="lead measure">${esc(C.texts?.reviews_lead || "Звіти скілів ревʼю.")}</p>
+  return `<div class="crumb"><a href="#/">Home</a></div>
+    <h1 class="display">Reviews</h1>
+    <p class="lead measure">${esc(C.texts?.reviews_lead || "Reports from the review skills.")}</p>
     ${REVIEWS.length ? `<ul class="rev-list">${REVIEWS.map(r => `<li><a href="${esc(r.base)}report.html">
-      <b>${r.scores?.overall ?? "—"}</b><span><span class="rt" style="font-weight:700">${esc(r.title)}</span><br><span class="muted" style="font-size:13px">${esc(r.date)} · ${plural((r.flow || []).length, "екран", "екрани", "екранів")} · ${plural((r.findings || []).length, "знахідка", "знахідки", "знахідок")}</span></span>
-      <span class="muted" style="font-size:13px">${r.rating ? "оцінка " + esc(r.rating.score) + "/5" : "без оцінки"}</span></a></li>`).join("")}</ul>`
-    : `<div class="empty-state"><h2>Ще жодного ревʼю</h2><p class="muted">${esc(C.texts?.reviews_empty || "Звіти з'являться тут після першого ревʼю.")}</p></div>`}`;
+      <b>${r.scores?.overall ?? "—"}</b><span><span class="rt" style="font-weight:700">${esc(r.title)}</span><br><span class="muted" style="font-size:13px">${esc(r.date)} · ${plural((r.flow || []).length, "screen", "screens", "screens")} · ${plural((r.findings || []).length, "finding", "findings", "findings")}</span></span>
+      <span class="muted" style="font-size:13px">${r.rating ? "rating " + esc(r.rating.score) + "/5" : "not rated"}</span></a></li>`).join("")}</ul>`
+    : `<div class="empty-state"><h2>No reviews yet</h2><p class="muted">${esc(C.texts?.reviews_empty || "Reports appear here after the first review.")}</p></div>`}`;
 }
 
 function pageMissing() {
-  return `<div class="empty-state"><h2>Сторінку не знайдено</h2><p><a href="#/">На головну →</a></p></div>`;
+  return `<div class="empty-state"><h2>Page not found</h2><p><a href="#/">Go home →</a></p></div>`;
 }
 
-/* ── Роутер ─────────────────────────── */
+/* ── Router ─────────────────────────── */
 let lastRoute = null;
 function route() {
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
@@ -567,7 +565,7 @@ function route() {
   lastRoute = h;
 }
 
-/* ── Події ──────────────────────────── */
+/* ── Events ─────────────────────────── */
 $("#main").addEventListener("click", e => {
   const eb = e.target.closest(".entry > button");
   if (eb) {
@@ -591,13 +589,13 @@ $("#main").addEventListener("click", e => {
   const c = e.target.closest("[data-copy]");
   if (c) {
     const url = location.href.split("#")[0] + "#/t/" + c.dataset.copy;
-    const done = txt => { c.textContent = txt; setTimeout(() => c.textContent = "Скопіювати посилання", 1600); };
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done("Скопійовано ✓"), () => done("Не вдалося скопіювати"));
-    else done("Не вдалося скопіювати");
+    const done = txt => { c.textContent = txt; setTimeout(() => c.textContent = "Copy link", 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => done("Copied ✓"), () => done("Could not copy"));
+    else done("Could not copy");
   }
 });
 
-/* Перехід посиланням переносить фокус у зміст, щоб клавіатура не лишалась у меню */
+/* Following a link moves focus into the content so the keyboard does not stay in the menu */
 let focusMain = false;
 document.addEventListener("click", e => { if (e.target.closest("a[href^='#/']")) focusMain = true; });
 
@@ -626,13 +624,13 @@ function toggleNav(force, silent) {
 $("#menuBtn").addEventListener("click", () => toggleNav());
 $("#scrim").addEventListener("click", () => toggleNav(false));
 
-/* Тема: системна за замовчуванням, вибір запам'ятовується */
+/* Theme: system by default, the choice is remembered */
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 const THEME_KEY = C.theme_key || "dm-theme";
 const isDark = () => document.documentElement.dataset.theme
   ? document.documentElement.dataset.theme === "dark"
   : matchMedia("(prefers-color-scheme: dark)").matches;
-const themeLabel = () => $("#themeBtn").setAttribute("aria-label", isDark() ? "Увімкнути світлу тему" : "Увімкнути темну тему");
+const themeLabel = () => $("#themeBtn").setAttribute("aria-label", isDark() ? "Switch to light theme" : "Switch to dark theme");
 const saved = store.get(THEME_KEY);
 if (saved) document.documentElement.dataset.theme = saved;
 themeLabel();
@@ -643,7 +641,7 @@ $("#themeBtn").addEventListener("click", () => {
 });
 if (C.search_placeholder) $("#q").placeholder = C.search_placeholder;
 
-/* ── Розширення бази (viewer/extension.html) ── */
+/* ── Base extension (viewer/extension.html) ── */
 /*__EXT_JS__*/
 
 window.addEventListener("hashchange", () => {

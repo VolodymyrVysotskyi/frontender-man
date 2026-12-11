@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Збирає viewer/index.html з markdown-бази знань (спільне ядро вʼювера менів).
+"""Builds viewer/index.html from the markdown knowledge base (the shared viewer core of the men).
 
-Запуск з кореня репозиторію:  python3 viewer/build.py [--public]
-Без залежностей. Дані вбудовуються в HTML, тож файл відкривається напряму (file://).
+Run from the repository root:  python3 viewer/build.py [--public]
+No dependencies. The data is embedded in the HTML, so the file opens directly (file://).
 
-Ядро однакове в designer-man, frontender-man і career-man; різниця — лише у viewer/config.json
-і необовʼязковому розширенні viewer/extension.py + viewer/extension.html.
-Формат — viewer/FORMAT.md. Правити ядро лише в designer-man, потім python3 viewer/sync.py.
+The core is the same in designer-man, frontender-man and career-man; the only differences are viewer/config.json
+and the optional extension viewer/extension.py + viewer/extension.html.
+Format: viewer/FORMAT.md. Edit the core only in designer-man, then run python3 viewer/sync.py.
 """
 import argparse
 import importlib.util
@@ -32,7 +32,7 @@ FIELD = {
     "checked": re.compile(r"(?:перевірено|додано / перевірено):\*\*\s*(?:[\d-]+\s*/\s*)?(\d{4}-\d{2}-\d{2})"),
 }
 RULE = re.compile(r"\*\*Правило\.\*\*\s*(.+)")
-# Рядки метаданих («- **id:** …», «- **рівень:** …») — показуємо окремо, тож прибираємо з тіла
+# Metadata lines ("- **id:** …", "- **рівень:** …") are shown separately, so they are removed from the body
 META_LINE = re.compile(r"^- \*\*(id|рівень|статус|додано / перевірено|перевірено|джерела|походження|звірено|тип|категорія):\*\*.*$", re.M)
 SOURCES = re.compile(r"^- \*\*(?:джерела|походження):\*\*\s*(.+)$", re.M)
 
@@ -52,7 +52,7 @@ def parse_principles(path: Path, kind: str = "topic") -> dict:
     intro = re.sub(r"<!--.*?-->", "", intro, flags=re.S)
 
     entries, group = [], None
-    # Заголовки «## Група» стоять у кінці попереднього блоку — відстежуємо їх по ходу
+    # "## Group" headings sit at the end of the previous block, so we track them as we go
     group_in_head = re.findall(r"^## (.+)$", head, flags=re.M)
     if group_in_head:
         group = group_in_head[-1].strip()
@@ -102,14 +102,14 @@ def doc(path: Path, slug: str, title: str) -> dict:
 
 
 def section_topics(sec: dict) -> list:
-    """Теми одного розділу sidebar. Розділ = папка в knowledge/ + kind; див. FORMAT.md."""
+    """Topics of one sidebar section. A section = a folder in knowledge/ + kind; see FORMAT.md."""
     folder = KNOW / sec["dir"]
     have = {p.stem: p for p in folder.glob("*.md") if sec.get("readme") or p.name != "README.md"} if folder.exists() else {}
     kind, out = sec["kind"], []
-    if "slugs" in sec:  # лише ці файли, у цьому порядку (наприклад, фундамент)
+    if "slugs" in sec:  # only these files, in this order (for example, the foundation)
         return [parse_principles(have[s], kind) for s in sec["slugs"] if s in have]
     skip = set(sec.get("exclude", []))
-    for s, title in sec.get("order", {}).items():  # фіксований порядок; немає файлу — порожнє місце
+    for s, title in sec.get("order", {}).items():  # fixed order; a missing file leaves an empty slot
         out.append(parse_principles(have[s], kind) if s in have else
                    {"slug": s, "title": title, "kind": kind, "intro_md": "", "entries": []})
         skip.add(s)
@@ -119,7 +119,7 @@ def section_topics(sec: dict) -> list:
 
 
 def load_inbox(cfg: dict) -> tuple:
-    """Inbox: knowledge/inbox/*.md або підпапки дат. Повертає (дайджести, теми для пошуку)."""
+    """Inbox: knowledge/inbox/*.md or date subfolders. Returns (digests, topics for search)."""
     icfg = cfg.get("inbox", {})
     heading = icfg.get("summary_heading")
     base = KNOW / "inbox"
@@ -158,10 +158,10 @@ def load_extension():
 
 def main() -> None:
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
-    ap = argparse.ArgumentParser(description=f"Збирає вʼювер {cfg['name']}")
-    ap.add_argument("--public", action="store_true", help="публічна збірка: без ревʼю і приватних даних")
-    ap.add_argument("--public-only", action="store_true", help="те саме, що --public (сумісність)")
-    ap.add_argument("--out", type=Path, default=None, help="куди писати HTML")
+    ap = argparse.ArgumentParser(description=f"Builds the {cfg['name']} viewer")
+    ap.add_argument("--public", action="store_true", help="public build: no reviews and no private data")
+    ap.add_argument("--public-only", action="store_true", help="same as --public (compatibility)")
+    ap.add_argument("--out", type=Path, default=None, help="where to write the HTML")
     args = ap.parse_args()
     public = args.public or args.public_only
     out = args.out or VIEWER / (cfg.get("public_out") if public and cfg.get("public_out") else "index.html")
@@ -204,7 +204,7 @@ def main() -> None:
     out.write_text(html, encoding="utf-8")
 
     n = sum(len(t["entries"]) for t in topics)
-    print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} — тем: {len(topics)}, записів: {n}, дайджестів: {len(inbox)}, ревʼю: {len(reviews)}")
+    print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out} — topics: {len(topics)}, entries: {n}, digests: {len(inbox)}, reviews: {len(reviews)}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 #!/bin/sh
 # Спільне ядро вʼювера менів (viewer/FORMAT.md): не дати ядру розійтися між designer-man, frontender-man і career-man.
 # Підключення в кожному репо: git config core.hooksPath .githooks
+# Власні перевірки репо (необовʼязково): виконуваний .githooks/pre-commit.local; не пройшов — коміт зупиняється.
+if [ -x .githooks/pre-commit.local ]; then .githooks/pre-commit.local || exit 1; fi
 command -v python3 >/dev/null 2>&1 || { echo "pre-commit: python3 не знайдено, перевірку ядра пропущено"; exit 0; }
 exec python3 viewer/sync.py --hook
