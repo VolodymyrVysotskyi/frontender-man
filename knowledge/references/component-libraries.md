@@ -108,3 +108,24 @@ _Бібліотеки компонентів: як реалізовано й п�
 **Продуктивність.** Не перевіряв.
 
 **Звʼязок із принципами.** перехресно з designer-man/knowledge/libraries/kobra.md (lib-kobra-000).
+
+### Motion-Primitives: анімовані примітиви на Motion і Tailwind
+
+- **id:** ref-cl-006
+- **категорія:** натхнення
+- **статус:** watch
+- **додано / перевірено:** 2026-12-11 / 2026-12-11
+- **звірено:** так
+- **джерела:** [ibelick/motion-primitives](https://github.com/ibelick/motion-primitives) · MIT · 7 176 зірок на 2026-12-11 (`gh api`), останній push 2026-09-28, у README позначено beta · документація [motion-primitives.com/docs](https://motion-primitives.com/docs) (сам не відкривав)
+
+**Правило.** Бери окремі техніки (morphing через спільний `layoutId`, прогресивне розмиття шарами з маскою), але додавай `prefers-reduced-motion` сам: у бібліотеці його немає.
+
+**Що подивитись.** `components/core/`: `morphing-dialog.tsx` (картка перетікає в діалог), `progressive-blur.tsx`, `magnetic.tsx`, `sliding-number.tsx`, `text-morph.tsx`.
+
+**Як це зроблено.** Morphing dialog: тригер і вміст ділять один `layoutId`, Motion анімує між двома розкладками; є Escape і замикання Tab між першим і останнім фокусованим елементом. Progressive blur: кілька накладених шарів з `backdrop-filter: blur()` зростаючої сили, кожен обрізаний смугою `mask-image`-градієнта — замість одного розмиття з плавним краєм. Magnetic: зсув за курсором через `useSpring`. Код не копіюємо.
+
+**Доступність.** Перевірено сам (`gh api`, усі 33 файли `components/core/`): жоден не читає `prefers-reduced-motion` чи `useReducedMotion`. У morphing-dialog доступне імʼя тригера генерується з внутрішнього id («Open dialog …») — у своїй реалізації дай змістовний підпис. Повернення фокусу після закриття не перевіряв.
+
+**Продуктивність.** Progressive blur — N шарів `backdrop-filter` поверх контенту: на mobile це дорогий композитинг, особливо під час скролу; тримай мало шарів і невелику площу. `layoutId`-переходи вимірюють розкладку (FLIP) — на довгих списках ризик довгих задач.
+
+**Звʼязок із принципами.** ma-001, ma-002, ma-004, br-002, rs-003; перехресного запису в designer-man ще немає (бібліотеку бере designer-man своєю рутиною).
