@@ -421,3 +421,45 @@ _Референси з GitHub: популярні бібліотеки анім�
 **Продуктивність.** Без алокацій у гарячому циклі — менше GC-пауз на mobile. Ризик — забути зупинити rAF-цикл, коли стан досяг цілі: спати, поки ціль не зміниться.
 
 **Звʼязок із принципами.** ma-001, ma-007 (рух переривається: пружина продовжує з поточної швидкості), br-002; ref-gh-014, ref-gh-019 (інші репозиторії pmndrs у базі).
+
+### Токени easing і медіазапити руху як змінні (argyleink/open-props)
+
+- **id:** ref-gh-021
+- **категорія:** натхнення
+- **статус:** active
+- **додано / перевірено:** 2026-12-12 / 2026-12-12
+- **звірено:** так
+- **джерела:** [argyleink/open-props](https://github.com/argyleink/open-props) · MIT · 5 602 зірки на 2026-12-12 (`gh api`), останній push 2026-10-11 · файли `src/props.easing.js`, `src/props.animations.css`, `src/props.media.js` (прочитано сам у shallow-клоні) · [open-props.style](https://open-props.style) (сам не відкривав)
+
+**Правило.** Криві руху — це токени дизайн-системи з іменами за характером (`ease-out-3`, `ease-spring-2`), а не довільні `cubic-bezier` у кожному компоненті.
+
+**Що подивитись.** `src/props.easing.js` — п'ять ступенів для кожної родини (`ease-*`, `ease-in-*`, `ease-out-*`, `ease-in-out-*`, `ease-elastic-*`, `ease-squish-*`, `ease-spring-*`, `ease-bounce-*`, `ease-step-*`) плюс класичні `quad`…`expo`; `src/props.media.js` — іменовані медіазапити `--motionOK` / `--motionNotOK`, `--opacityNotOK` (prefers-reduced-transparency), `--useDataNotOK` (prefers-reduced-data).
+
+**Як це зроблено.** Пружини й відскоки задано функцією `linear()` з набором точок, тож «пружний» рух працює в чистому CSS без JS-рушія. Готові анімації (`--animation-fade-in`, `--animation-slide-in-up` тощо) — це custom properties з тривалістю й кривою, а самі `@keyframes` лежать окремо. Медіазапити руху винесено в custom media, щоб умову «рух дозволено» писати одним іменем. Код не копіюємо.
+
+**Доступність.** Перевірено: `props.animations.css` не вимикає анімації сам; `--motionOK`/`--motionNotOK` — лише заготовки, які треба застосувати (і вони потребують PostCSS-плагіна custom media — нативно `@custom-media` у браузерах поки не працює, потрібне підтвердження підтримки). Деякі готові анімації нескінченні (`ping`, `blink`, `float`, `bounce`) — під `reduce` їх треба вимикати явно (ma-001).
+
+**Продуктивність.** Анімації переважно `opacity` і `transform` — композитні. Ризик: `linear()` з багатьма точками нічого не коштує, а от нескінченні анімації в списках на mobile тримають шари й будять кадри; запускати їх лише у видимій області.
+
+**Звʼязок із принципами.** ma-001, ma-005 (криві), ma-007; перехресно — designer-man `motion.md` (mo-002, mo-005) і `design-systems.md` (токени). Як дизайн-систему токенів загалом **бере designer-man**.
+
+### Каталог демо View Transitions з підтримкою по браузерах (bramus/view-transitions-demos)
+
+- **id:** ref-gh-022
+- **категорія:** натхнення
+- **статус:** active
+- **додано / перевірено:** 2026-12-12 / 2026-12-12
+- **звірено:** так
+- **джерела:** [bramus/view-transitions-demos](https://github.com/bramus/view-transitions-demos) · Apache-2.0 · 61 зірка на 2026-12-12 (`gh api`), останній push 2026-08-17 · README (прочитано сам) · [view-transitions.chrome.dev](https://view-transitions.chrome.dev/) (головну сторінку прочитано сам; окремі демо не відкривав)
+
+**Правило.** Один і той самий патерн переходу (пагінація, stack navigator, список карток) варто мати у трьох реалізаціях — same-document, Navigation API і cross-document (MPA) — і вибирати за підтримкою, а не за звичкою.
+
+**Що подивитись.** Головна сторінка: Pagination (SPA, SPA + types, Navigation API, MPA), Stack Navigator (зокрема з precommit handler і prerender), Profiles (MPA + `pageswap`/`pagereveal`), Cards (`view-transition-class` і `view-transition-name: match-element`). Біля кожного варіанта — мінімальні версії Chrome/Safari/Firefox.
+
+**Як це зроблено.** Автор Chrome DevRel розклав кожен ефект на окремі фічі View Transitions (types, `view-transition-class`, `match-element`, події `pageswap`/`pagereveal`), бо вони відвантажуються в браузерах окремо; сторінка показує попередження, якщо потрібної фічі немає. Напрямок пагінації передається через view transition types, а не через класи на `html`.
+
+**Доступність.** Не перевірено: клон репозиторію не вдався (мережа), код демо не читав. У своїй реалізації під `reduce` — кросфейд або миттєва зміна замість зсуву (ma-001, ma-002).
+
+**Продуктивність.** View Transitions знімають знімки старого й нового стану; на mobile дорогі повноекранні знімки й багато іменованих елементів одночасно. MPA-варіант з prerender прибирає паузу навігації, але коштує трафіку.
+
+**Звʼязок із принципами.** ma-002, ma-001; дайджести 2026-12-08 (cross-document VT, `@view-transition`, Navigation API) і 2026-12-11 (вада `opacity` у `::view-transition-new(root)` у WebKit).
