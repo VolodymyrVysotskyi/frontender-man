@@ -7,9 +7,9 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** sec-001
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-12-02
+- **додано / перевірено:** 2026-11-10 / 2026-12-13
 - **звірено:** так
-- **джерела:** [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+- **джерела:** [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), [OWASP — DOM based XSS Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html)
 
 **Правило.** Текст від користувача або з API вставляй через `textContent` або фреймворкову екранізацію; `innerHTML`, `dangerouslySetInnerHTML` і `eval` використовуй лише з перевіреним санітизованим вмістом.
 
@@ -26,13 +26,15 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **id:** sec-002
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-25
+- **додано / перевірено:** 2026-11-10 / 2026-12-13
 - **звірено:** так
-- **джерела:** [MDN — Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy), [MDN — Content Security Policy (CSP), гайд](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), [MDN — Trusted Types API](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API), [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+- **джерела:** [MDN — Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy), [MDN — Content Security Policy (CSP), гайд](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), [MDN — Trusted Types API](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API), [OWASP — Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), [OWASP — Content Security Policy Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
 
 **Правило.** Віддавай заголовок `Content-Security-Policy` з явним переліком джерел скриптів і стилів; уникай `unsafe-inline` і `unsafe-eval`, а інлайн-скрипти заміняй на файли або nonce.
 
 **Доповнення (2026-11-15).** Trusted Types — Baseline Newly available з лютого 2026 (MDN): директива CSP `require-trusted-types-for 'script'` змушує передавати у DOM XSS sinks (на кшталт `innerHTML`) лише Trusted Types, інакше `TypeError`; директива `trusted-types` обмежує імена політик.
+
+**Доповнення (2026-12-13).** OWASP: сучасна практика — «Strict CSP» на nonce або hash (за бажанням `strict-dynamic`), бо allowlist легше обійти; заголовок — бажаний спосіб (слати у всіх відповідях), `<meta http-equiv>` — запасний і без `frame-ancestors`, sandbox та звітів; `X-Frame-Options` застарів, його замінює `frame-ancestors`; `Report-Only` — для обкатки.
 
 **Чому.** CSP не дає браузеру виконати скрипт, якого немає в політиці, навіть якщо XSS вже потрапив у сторінку. Це другий шар захисту поверх екранування.
 
