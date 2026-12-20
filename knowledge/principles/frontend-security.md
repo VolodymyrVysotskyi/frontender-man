@@ -50,16 +50,16 @@ _Курована база. Формат — templates/principle.md. Лише р
 - **тип:** міф
 - **рівень:** B
 - **статус:** active
-- **додано / перевірено:** 2026-11-10 / 2026-11-25
+- **додано / перевірено:** 2026-11-10 / 2026-12-20
 - **звірено:** так
-- **джерела:** [OWASP — HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html), [MDN — HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies)
+- **джерела:** [OWASP — HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html), [MDN — HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies), [OWASP — Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 
 **Правило.** Не зберігай токени сесії або оновлення в `localStorage` чи `sessionStorage`; використовуй cookie з `HttpOnly`, `Secure` і `SameSite`, щоб скрипт не міг їх прочитати.
 
-**Чому.** Будь-який скрипт на сторінці (включно зі стороннім або внесеним через XSS) може прочитати `localStorage`. Cookie з `HttpOnly` недоступні з JavaScript, тож навіть успішний XSS не віддасть токен.
+**Чому.** Будь-який скрипт на сторінці (включно зі стороннім або внесеним через XSS) може прочитати `localStorage`. Cookie з `HttpOnly` недоступні з JavaScript, тож навіть успішний XSS не віддасть токен. OWASP Session Management уточнює: `Secure` обовʼязковий; `SameSite` ставити явно (`Strict` або `Lax`, `None` лише з `Secure`), а не покладатися на дефолт браузера, і це додатковий шар, а не заміна CSRF-токена; `HttpOnly` не рятує, якщо XSS поєднано з CSRF; ID сесії перевидавати після логіну й зміни прав.
 
 **Коли не застосовувати.** Не-чутливі налаштування інтерфейсу (тема, мова) у `localStorage` безпечні. Міф стосується лише секретів.
 
 **Платформи.** Web. У мобільних застосунках на WebView токени треба зберігати в захищеному сховищі платформи, а не в веб-сховищі.
 
-**Як перевірити.** В DevTools → Application немає токенів у Local Storage і Session Storage; сесійна cookie має прапорці HttpOnly і Secure.
+**Як перевірити.** В DevTools → Application немає токенів у Local Storage і Session Storage; сесійна cookie має прапорці HttpOnly і Secure та явний SameSite; після логіну значення сесійної cookie змінюється.
