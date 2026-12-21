@@ -631,3 +631,24 @@ _Референси з GitHub: популярні бібліотеки анім�
 **Продуктивність.** Рахунок дешевий, але значення застосовує ваш код на кожному кадрі з головного потоку. На mobile пишіть лише в `transform`/`opacity` і батчіть запис. Без рантайму ту саму пружину можна передрахувати в `linear()` (ref-gh-029).
 
 **Звʼязок із принципами.** ma-007 (переривність), ma-013, js-001; ref-gh-029.
+
+### GoogleChromeLabs/view-transitions-toolkit — retargetable View Transitions
+
+- **id:** ref-gh-031
+- **категорія:** натхнення
+- **статус:** watch
+- **додано / перевірено:** 2026-12-21 / 2026-12-21
+- **звірено:** так
+- **джерела:** [GoogleChromeLabs/view-transitions-toolkit](https://github.com/GoogleChromeLabs/view-transitions-toolkit), [docs/retargetable.md](https://github.com/GoogleChromeLabs/view-transitions-toolkit/blob/main/docs/retargetable.md), [Bramus — Making View Transitions Interruptible](https://www.bram.us/2026/12/20/retargetable-view-transitions/)
+
+**Правило.** Якщо View Transition має реагувати на швидкі повторні дії, не дозволяємо браузеру доводити перехід до кінця, а накладаємо нову адитивну анімацію від поточного стану до нової цілі, щоб зберегти швидкість.
+
+**Що подивитись.** Демо retargetable з перемикачами Retargetable і Slow down time (¼×), чотири приклади: точка, перемішування, вхід, вихід. Різницю найкраще видно, якщо вимкнути retargeting.
+
+**Як це зроблено.** Анімації, що вже йдуть, не скасовуються: зверху додаються Web Animations з `composite: "add"`. Їхні ключові кадри йдуть від різниці між попереднім і новим положенням до нуля. Позиція — `translate` на `::view-transition-group()`, розмір — `scale` на `::view-transition-image-pair()`. Геометрію посеред руху читають через `CSSPseudoElement.getBoxQuads()`, де воно є, інакше — через приховані дзеркальні елементи. Колір чи opacity, вказані в `propsToMonitor`, фіксуються на елементі перед новим знімком. Ліцензія Apache-2.0, 193 зірки на 2026-12-21. Статус watch: обхід до появи нативної підтримки.
+
+**Доступність.** У документації retargetable `prefers-reduced-motion` не згадано (прочитав doc). Під `reduce` вимикати рух або замінювати на crossfade — на боці проєкту.
+
+**Продуктивність.** Анімуються лише `transform` на псевдоелементах, але є JS-обвʼязка, дзеркальні елементи (поки без `getBoxQuads()`) і стек анімацій, що росте з кожним перериванням. На слабких телефонах перевіряти серію швидких тапів. Демо на телефоні не відкривав.
+
+**Звʼязок із принципами.** ma-002, ma-005, ma-007, ma-001; ref-gh-029, ref-gh-030 (збереження швидкості в пружинах).
